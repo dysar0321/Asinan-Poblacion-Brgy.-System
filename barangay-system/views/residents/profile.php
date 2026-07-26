@@ -3,6 +3,11 @@
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
 <?php require __DIR__ . '/../layout/flash.php'; ?>
 
+<?php
+require_once __DIR__ . '/../../models/DocumentArchive.php';
+$docHistory = DocumentArchive::findByResident((int) $resident['id']);
+?>
+
 <div class="mb-6 flex items-center gap-2 text-sm text-gray-500">
     <a href="index.php?page=residents&action=index" class="hover:text-blue-500">Residents</a>
     <span>/</span>
@@ -67,7 +72,8 @@
     </div>
 
     <!-- Details -->
-    <div class="md:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+    <div class="md:col-span-2 space-y-4">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
         <h2 class="text-sm font-semibold text-gray-700 mb-4 border-b pb-2">Personal Details</h2>
         <?php
         $fields = [
@@ -89,7 +95,62 @@
                 </div>
             <?php endforeach; ?>
         </dl>
-    </div>
+        </div>
+
+        <!-- Document History -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-gray-700">Document History</h2>
+                <a href="index.php?page=certificates&action=issue&resident_id=<?= (int) $resident['id'] ?>"
+                   class="text-xs text-blue-500 hover:underline">+ Issue New</a>
+            </div>
+            <table class="w-full text-sm">
+                <thead class="text-gray-500 uppercase text-xs border-b border-gray-100">
+                    <tr>
+                        <th class="px-4 py-2 text-left">Cert #</th>
+                        <th class="px-4 py-2 text-left">Type</th>
+                        <th class="px-4 py-2 text-left">Purpose</th>
+                        <th class="px-4 py-2 text-left">Date</th>
+                        <th class="px-4 py-2 text-left">By</th>
+                        <th class="px-4 py-2 text-left">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <?php if (empty($docHistory)): ?>
+                        <tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-xs">No documents issued yet.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($docHistory as $d): ?>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2 font-mono text-xs text-gray-600">
+                                    <?= htmlspecialchars(substr($d['cert_type'], 0, 1) . '-' . date('Y', strtotime($d['issued_at'])) . '-' . str_pad((string)$d['cert_number'], 4, '0', STR_PAD_LEFT), ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-4 py-2">
+                                    <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">
+                                        <?= htmlspecialchars($d['cert_type'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2 text-gray-500 max-w-xs truncate text-xs">
+                                    <?= htmlspecialchars($d['purpose'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-4 py-2 text-gray-400 text-xs">
+                                    <?= date('M j, Y', strtotime($d['issued_at'])) ?>
+                                </td>
+                                <td class="px-4 py-2 text-gray-400 text-xs">
+                                    <?= htmlspecialchars($d['issued_by_name'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-4 py-2 flex gap-2">
+                                    <a href="index.php?page=certificates&action=detail&id=<?= (int) $d['certificate_id'] ?>"
+                                       class="text-blue-500 hover:underline text-xs">View</a>
+                                    <a href="index.php?page=certificates&action=reprint&id=<?= (int) $d['certificate_id'] ?>"
+                                       class="text-gray-400 hover:underline text-xs">Print</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div><!-- /md:col-span-2 -->
 </div>
 
 <?php require __DIR__ . '/../layout/footer.php'; ?>
