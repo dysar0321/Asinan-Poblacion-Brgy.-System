@@ -33,7 +33,7 @@
     {{BARANGAY_LOGO}}
     <p>Republic of the Philippines</p>
     <p>Province of Zambales &bull; City/Municipality of Olongapo</p>
-    <h1>Barangay {{BARANGAY}}</h1>
+    <h1>{{BARANGAY}}</h1>
     <h2>Office of the Barangay Captain</h2>
   </div>
 

@@ -1,7 +1,7 @@
-</main><!-- /main -->
-</div><!-- /flex body -->
+</div><!-- /main-content -->
+</div><!-- /layout -->
 
-<footer class="bg-white border-t border-gray-200 text-center text-xs text-gray-400 py-3">
+<footer>
     Barangay Asinan Poblacion Resident Information System &copy; <?= date('Y') ?>
 </footer>
 

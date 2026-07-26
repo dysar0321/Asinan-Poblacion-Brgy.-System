@@ -2,49 +2,46 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate — Print</title>
-    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="assets/css/app.css">
     <style>
+        body { background: #f1f5f9; }
+        .print-toolbar {
+            background: #2563eb; color: #fff;
+            padding: 10px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .print-toolbar strong { font-size: 15px; }
+        .print-toolbar .d-flex { display:flex; gap:8px; align-items:center; }
+        .cert-preview { max-width: 900px; margin: 24px auto; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
         @media print {
-            .no-print { display: none !important; }
-            body { margin: 0; }
+            .print-toolbar { display: none !important; }
+            body { background: #fff; }
+            .cert-preview { margin: 0; box-shadow: none; }
         }
     </style>
 </head>
-<body class="bg-gray-100">
+<body>
 
-    <!-- Print toolbar -->
-    <div class="no-print bg-blue-600 text-white px-6 py-3 flex items-center justify-between shadow">
-        <span class="font-semibold">Certificate Ready</span>
-        <div class="flex gap-3">
-            <button onclick="window.print()"
-                class="bg-white text-blue-600 hover:bg-blue-50 text-sm font-semibold px-4 py-1.5 rounded-lg transition-colors">
-                🖨 Print
-            </button>
-            <?php if (!empty($certificate)): ?>
-                <a href="index.php?page=certificates&action=detail&id=<?= (int) $certificate['id'] ?>"
-                   class="bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition-colors">
-                    View Record
-                </a>
-            <?php endif; ?>
-            <a href="index.php?page=certificates&action=index"
-               class="text-blue-100 hover:text-white text-sm py-1.5">
-                ← Back to Records
-            </a>
-        </div>
+<div class="print-toolbar no-print">
+    <strong>Certificate Ready to Print</strong>
+    <div class="d-flex">
+        <button onclick="window.print()" class="btn btn-secondary">🖨 Print</button>
+        <?php if (!empty($certificate)): ?>
+            <a href="index.php?page=certificates&action=detail&id=<?= (int)$certificate['id'] ?>" class="btn btn-secondary">View Record</a>
+        <?php endif; ?>
+        <a href="index.php?page=certificates&action=index" class="btn btn-secondary">← Back</a>
     </div>
+</div>
 
-    <!-- Certificate content -->
-    <div class="max-w-4xl mx-auto my-6 bg-white shadow-lg">
-        <?= $archive['final_html'] ?? '' ?>
-    </div>
+<div class="cert-preview">
+    <?= $archive['final_html'] ?? '' ?>
+</div>
 
-    <script>
-        // Auto-trigger print dialog
-        window.addEventListener('load', function () {
-            setTimeout(function () { window.print(); }, 600);
-        });
-    </script>
+<script>
+    window.addEventListener('load', function() {
+        setTimeout(function() { window.print(); }, 600);
+    });
+</script>
 </body>
 </html>

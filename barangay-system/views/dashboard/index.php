@@ -3,107 +3,83 @@
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
 <?php require __DIR__ . '/../layout/flash.php'; ?>
 
-<div class="mb-6">
-    <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
-    <p class="text-gray-500 text-sm mt-1">Welcome back, <strong><?= htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong></p>
+<div class="page-header">
+    <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Welcome back, <strong><?= htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong></div>
+    </div>
 </div>
 
 <!-- Stat Cards -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-
-    <a href="index.php?page=residents&action=index"
-       class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:border-blue-300 hover:shadow transition-all">
-        <div class="text-3xl font-bold text-blue-600"><?= number_format($stats['total']) ?></div>
-        <div class="text-sm text-gray-500 mt-1">Total Residents</div>
+<div class="stat-grid">
+    <a href="index.php?page=residents&action=index" class="stat-card" style="text-decoration:none;">
+        <div class="stat-value"><?= number_format($stats['total']) ?></div>
+        <div class="stat-label">Total Residents</div>
     </a>
-
-    <a href="index.php?page=households&action=index"
-       class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:border-blue-300 hover:shadow transition-all">
-        <div class="text-3xl font-bold text-blue-600"><?= number_format($stats['households']) ?></div>
-        <div class="text-sm text-gray-500 mt-1">Total Households</div>
+    <a href="index.php?page=households&action=index" class="stat-card" style="text-decoration:none;">
+        <div class="stat-value"><?= number_format($stats['households']) ?></div>
+        <div class="stat-label">Total Households</div>
     </a>
-
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
-        <div class="flex items-end gap-3">
+    <div class="stat-card">
+        <div class="stat-split">
             <div>
-                <div class="text-2xl font-bold text-blue-500"><?= number_format($stats['male']) ?></div>
-                <div class="text-xs text-gray-400">Male</div>
+                <div class="stat-value"><?= number_format($stats['male']) ?></div>
+                <div class="stat-label">Male</div>
             </div>
-            <div class="text-gray-300 text-xl font-light mb-1">/</div>
+            <div class="divider">/</div>
             <div>
-                <div class="text-2xl font-bold text-pink-500"><?= number_format($stats['female']) ?></div>
-                <div class="text-xs text-gray-400">Female</div>
+                <div class="stat-value pink"><?= number_format($stats['female']) ?></div>
+                <div class="stat-label">Female</div>
             </div>
         </div>
-        <div class="text-sm text-gray-500 mt-1">Population by Sex</div>
+        <div class="stat-label" style="margin-top:6px;">Population by Sex</div>
     </div>
-
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
-        <div class="flex items-end gap-3">
+    <div class="stat-card">
+        <div class="stat-split">
             <div>
-                <div class="text-2xl font-bold text-yellow-500"><?= number_format($stats['senior']) ?></div>
-                <div class="text-xs text-gray-400">Senior</div>
+                <div class="stat-value yellow"><?= number_format($stats['senior']) ?></div>
+                <div class="stat-label">Senior</div>
             </div>
-            <div class="text-gray-300 text-xl font-light mb-1">/</div>
+            <div class="divider">/</div>
             <div>
-                <div class="text-2xl font-bold text-purple-500"><?= number_format($stats['pwd']) ?></div>
-                <div class="text-xs text-gray-400">PWD</div>
+                <div class="stat-value purple"><?= number_format($stats['pwd']) ?></div>
+                <div class="stat-label">PWD</div>
             </div>
-            <div class="text-gray-300 text-xl font-light mb-1">/</div>
+            <div class="divider">/</div>
             <div>
-                <div class="text-2xl font-bold text-pink-400"><?= number_format($stats['soloParent']) ?></div>
-                <div class="text-xs text-gray-400">Solo</div>
+                <div class="stat-value pink"><?= number_format($stats['soloParent']) ?></div>
+                <div class="stat-label">Solo</div>
             </div>
         </div>
-        <div class="text-sm text-gray-500 mt-1">Special Tags</div>
+        <div class="stat-label" style="margin-top:6px;">Special Tags</div>
     </div>
-
 </div>
 
 <!-- Recent Certificates -->
-<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-    <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-gray-700">Recent Certificate Issuances</h2>
-        <a href="index.php?page=certificates&action=index"
-           class="text-xs text-blue-500 hover:underline">View all</a>
+<div class="table-wrap">
+    <div class="card-header">
+        <span>Recent Certificate Issuances</span>
+        <a href="index.php?page=certificates&action=index" class="text-sm">View all</a>
     </div>
-    <table class="w-full text-sm">
-        <thead class="text-gray-500 uppercase text-xs border-b border-gray-100">
+    <table>
+        <thead>
             <tr>
-                <th class="px-4 py-2 text-left">Cert #</th>
-                <th class="px-4 py-2 text-left">Resident</th>
-                <th class="px-4 py-2 text-left">Type</th>
-                <th class="px-4 py-2 text-left">Purpose</th>
-                <th class="px-4 py-2 text-left">Issued</th>
+                <th>Cert #</th><th>Resident</th><th>Type</th><th>Purpose</th><th>Issued</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody>
             <?php if (empty($recent)): ?>
-                <tr>
-                    <td colspan="5" class="px-4 py-6 text-center text-gray-400">
-                        No certificates issued yet.
-                    </td>
-                </tr>
+                <tr class="empty-row"><td colspan="5">No certificates issued yet.</td></tr>
             <?php else: ?>
                 <?php foreach ($recent as $c): ?>
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-2 font-mono text-xs text-gray-600">
+                    <tr>
+                        <td class="td-mono">
                             <?= htmlspecialchars($c['cert_type'][0] . '-' . date('Y', strtotime($c['issued_at'])) . '-' . str_pad((string)$c['cert_number'], 4, '0', STR_PAD_LEFT), ENT_QUOTES, 'UTF-8') ?>
                         </td>
-                        <td class="px-4 py-2 font-medium text-gray-800">
-                            <?= htmlspecialchars($c['last_name'] . ', ' . $c['first_name'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-                        <td class="px-4 py-2">
-                            <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">
-                                <?= htmlspecialchars($c['cert_type'], ENT_QUOTES, 'UTF-8') ?>
-                            </span>
-                        </td>
-                        <td class="px-4 py-2 text-gray-500 max-w-xs truncate">
-                            <?= htmlspecialchars($c['purpose'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-                        <td class="px-4 py-2 text-gray-400 text-xs">
-                            <?= date('M j, Y', strtotime($c['issued_at'])) ?>
-                        </td>
+                        <td><?= htmlspecialchars($c['last_name'] . ', ' . $c['first_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><span class="badge badge-blue"><?= htmlspecialchars($c['cert_type'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                        <td class="td-truncate"><?= htmlspecialchars($c['purpose'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="text-muted text-sm"><?= date('M j, Y', strtotime($c['issued_at'])) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
