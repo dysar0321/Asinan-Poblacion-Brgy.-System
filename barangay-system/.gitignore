@@ -1,0 +1,15 @@
+# User-uploaded files — never commit resident photos or barangay images
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Environment / config overrides
+config/local.php
+.env
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# PHP error logs
+*.log
+error_log
