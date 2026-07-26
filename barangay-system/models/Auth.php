@@ -37,9 +37,9 @@ class Auth
         session_destroy();
     }
 
-    public static function changePassword(int $adminId, string $newPassword): bool
+    public static function changePassword(int $adminId, string $newPassword, int $cost = 12): bool
     {
-        $hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+        $hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => $cost]);
         $db   = Database::connect();
         $stmt = $db->prepare('UPDATE admins SET password_hash = ? WHERE id = ?');
         return $stmt->execute([$hash, $adminId]);
