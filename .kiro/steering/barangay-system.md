@@ -16,7 +16,7 @@ The spec files are in `.kiro/specs/barangay-resident-system/`.
 | Database | MySQL 8.x via PDO (never use mysqli or raw queries outside models) |
 | Frontend | HTML, Tailwind CSS (`assets/css/tailwind.css` — bundled, no CDN) |
 | Rich Text Editor | Quill.js 1.3.7 (`assets/js/quill.min.js` — bundled, no CDN) |
-| Local Server | XAMPP (Apache + MySQL + PHP) — fully offline |
+| Local Server | MAMP (Apache + MySQL + PHP) — fully offline, macOS |
 | Version Control | Git → `https://github.com/dysar0321/Asinan-Poblacion-Brgy.-System.git` |
 
 **No external CDN links anywhere in the codebase. All assets must be served from `assets/`.**
@@ -68,7 +68,8 @@ barangay-system/
 
 ## Database Rules
 
-- Use `barangay_db` as the production database name.
+- Place `barangay-system/` inside `/Applications/MAMP/htdocs/` and access at `http://localhost:8888/barangay-system/`
+- Default MAMP MySQL credentials: host `localhost`, user `root`, password `root`, port `8889`
 - Use `barangay_test` as the test database name (never run tests against `barangay_db`).
 - All schema changes go into `sql/schema.sql` — keep it the single source of truth.
 - Use transactions for any multi-statement write operations (e.g. issue certificate + archive).
