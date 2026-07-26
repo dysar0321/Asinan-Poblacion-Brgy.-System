@@ -2,13 +2,27 @@
 assets/uploads/*
 !assets/uploads/.gitkeep
 
-# Environment / config overrides
+# Environment / config overrides — machine-specific, never commit
 config/local.php
 .env
 
-# OS junk
+# PHP Composer dependencies — install on each machine via `composer install`
+vendor/
+
+# PHPUnit runtime artifacts
+.phpunit.result.cache
+.phpunit.cache/
+
+# OS junk — macOS
 .DS_Store
+# OS junk — Windows
 Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# IDE / editor metadata
+.vscode/
+.idea/
 
 # PHP error logs
 *.log
