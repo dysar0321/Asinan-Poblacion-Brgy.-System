@@ -39,14 +39,21 @@ class SettingsController
             'chairman_signature'  => 'chairman_signature_path',
         ];
 
+        $uploadError = false;
         foreach ($imageFields as $inputName => $settingKey) {
             if (!empty($_FILES[$inputName]['tmp_name']) && $_FILES[$inputName]['error'] === UPLOAD_ERR_OK) {
                 $path = $this->handleImageUpload($_FILES[$inputName]);
-                if ($path) Settings::set($settingKey, $path);
+                if ($path) {
+                    Settings::set($settingKey, $path);
+                } else {
+                    $uploadError = true;
+                }
             }
         }
 
-        Flash::set('success', 'Settings saved successfully.');
+        if (!$uploadError) {
+            Flash::set('success', 'Settings saved successfully.');
+        }
         header('Location: index.php?page=settings&action=index');
         exit;
     }
