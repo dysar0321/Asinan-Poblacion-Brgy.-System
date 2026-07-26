@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS admins (
 
 -- Default admin: username=admin, password=admin123 (change after first login)
 INSERT INTO admins (username, password_hash) VALUES
-('admin', '$2y$12$Wb2NeONLsS5Nq/pxQf3uN.pFAaqMkj1Q0gijF4Fz5bJT9.WCdWlJS');
+('admin', '$2y$12$o6bEXwTI/RaYPnOtf6/58eR9vu97POOacvtvBTJHNtbbUoWh8c8Ia');
 
 -- --------------------------------------------------------
 -- residents
