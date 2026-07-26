@@ -19,8 +19,8 @@ spl_autoload_register(function (string $class): void {
 });
 
 // Simple front controller router
-$page   = $_GET['page']   ?? 'dashboard';
-$action = $_GET['action'] ?? 'index';
+$page   = $_GET['page']   ?? 'auth';
+$action = $_GET['action'] ?? 'loginForm';
 
 $routes = [
     'auth'        => 'AuthController',
@@ -36,9 +36,13 @@ $routes = [
 // Pages that do not require authentication
 $publicPages = ['auth'];
 
-if (!in_array($page, $publicPages, true)) {
-    require_once __DIR__ . '/models/Auth.php';
+$authModelPath = __DIR__ . '/models/Auth.php';
+if (!in_array($page, $publicPages, true) && file_exists($authModelPath)) {
+    require_once $authModelPath;
     Auth::requireAuth();
+} elseif (!in_array($page, $publicPages, true) && !file_exists($authModelPath)) {
+    header('Location: index.php?page=auth&action=loginForm');
+    exit;
 }
 
 if (isset($routes[$page])) {
