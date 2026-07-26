@@ -44,7 +44,7 @@
 
   <div class="body-text">
     <p>This is to certify that <strong>{{FULL_NAME}}</strong>, {{AGE}} years of age, {{SEX}},
-    {{CIVIL_STATUS}}, a resident of <strong>{{ADDRESS}}</strong>, Barangay {{BARANGAY}},
+    {{CIVIL_STATUS}}, a resident of <strong>{{ADDRESS}}</strong>, {{BARANGAY}},
     belongs to an indigent family and is not financially capable of paying for
     <strong>{{PURPOSE}}</strong>.</p>
 

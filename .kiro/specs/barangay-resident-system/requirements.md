@@ -20,6 +20,12 @@ A web-based Barangay Resident Information and Certificate Issuance System design
 - **Backup**: A full SQL dump export of the database used for disaster recovery
 - **Barangay Settings**: Configurable information about the barangay displayed on certificates and reports (name, logo, captain, secretary)
 - **XAMPP**: A local server software stack (Apache + MySQL + PHP) used to run the system offline
+- **Master Template**: A hardcoded HTML certificate layout maintained by the developer containing placeholders for dynamic data; not editable by administrators
+- **Placeholder**: A token in a master template (e.g. `{{FULL_NAME}}`, `{{PURPOSE}}`) replaced at runtime with resident or barangay data
+- **Working Document**: A single-use, fully populated copy of a master template generated for a specific issuance, editable in-app before printing
+- **Document Archive**: The permanent record of a finalized, printed or released document, stored as the exact final HTML content and metadata
+- **In-App Editor**: A browser-based rich text editing interface presented to the administrator before printing, allowing one-time edits to the working document without modifying the master template
+- **Request-Specific Field**: A placeholder value that varies per issuance (e.g. purpose, business name, remarks) and must be entered or confirmed by the administrator during issuance
 
 ---
 
@@ -88,11 +94,11 @@ A web-based Barangay Resident Information and Certificate Issuance System design
 
 #### Acceptance Criteria
 
-1. WHEN an administrator issues a certificate for a resident, THE System SHALL populate the certificate with the resident's stored information automatically.
-2. WHEN a certificate is issued, THE System SHALL assign a certificate number that is sequential per certificate type and resets at the start of each calendar year.
-3. WHEN a certificate is issued, THE System SHALL record the date of issuance and the stated purpose provided by the administrator.
-4. WHEN an administrator requests to print a certificate, THE System SHALL render a print-ready format suitable for direct browser printing or PDF output.
-5. WHEN an administrator selects a previously issued certificate, THE System SHALL allow it to be reprinted with its original certificate number and issuance date.
+1. WHEN an administrator selects a resident and a certificate type, THE System SHALL automatically populate all resident fields, barangay settings fields, and the current date into the corresponding placeholders of the master template to produce a working document.
+2. WHEN a certificate working document is generated, THE System SHALL assign a certificate number that is sequential per certificate type and resets at the start of each calendar year.
+3. WHEN a certificate working document is generated, THE System SHALL require the administrator to provide request-specific field values (e.g. purpose) before proceeding to the editor.
+4. WHEN the working document is presented to the administrator, THE System SHALL display an in-app editor that allows editing of any text, paragraphs, alignment, and spacing within the working document without modifying the master template.
+5. WHEN an administrator finalizes and prints a document, THE System SHALL render a print-ready format and trigger browser printing.
 6. THE System SHALL support issuance of the following certificate types: Barangay Clearance, Certificate of Residency, and Certificate of Indigency.
 
 ---
@@ -103,9 +109,36 @@ A web-based Barangay Resident Information and Certificate Issuance System design
 
 #### Acceptance Criteria
 
-1. WHEN an administrator opens the Certificate Records section, THE System SHALL display a list of all previously issued certificates with certificate number, resident name, certificate type, date issued, and purpose.
-2. WHEN an administrator searches certificate records by resident name or certificate number, THE System SHALL return all matching records.
-3. WHEN an administrator views a specific certificate record, THE System SHALL display the full certificate details and provide a reprint option.
+1. WHEN an administrator opens the Certificate Records section, THE System SHALL display a list of all previously issued certificates with certificate number, resident name, certificate type, date issued, purpose, and issuing administrator.
+2. WHEN an administrator searches certificate records by resident name, certificate number, document type, date range, purpose, or issuing administrator, THE System SHALL return all matching records.
+3. WHEN an administrator views a specific certificate record, THE System SHALL display the full certificate details and provide options to view, download, print, and reissue the document.
+
+---
+
+### Requirement 11: Certificate Template Engine
+
+**User Story:** As the developer, I want to maintain hardcoded certificate templates with placeholders, so that official document formats are consistent and controlled.
+
+#### Acceptance Criteria
+
+1. THE System SHALL define master templates as PHP files containing HTML layouts with placeholder tokens in `{{PLACEHOLDER_NAME}}` format.
+2. WHEN the template engine processes a master template, THE System SHALL replace all recognized placeholders with their corresponding data values sourced from the resident record, barangay settings, and request-specific fields.
+3. WHEN image placeholders (`{{PHOTO}}`, `{{BARANGAY_LOGO}}`, `{{OFFICIAL_SEAL}}`, `{{CHAIRMAN_SIGNATURE}}`) are processed, THE System SHALL replace each with an `<img>` tag referencing the stored image path, sized proportionally to fit the designated placeholder area.
+4. IF a placeholder in the template has no corresponding data value, THEN THE System SHALL replace the placeholder with an empty string and log the missing field.
+5. THE System SHALL expose no interface that allows an administrator to modify the master template files.
+
+---
+
+### Requirement 12: Document Archiving and Resident History
+
+**User Story:** As an administrator, I want every finalized document to be automatically archived under the resident's record, so that a permanent and exact copy is preserved for future reference.
+
+#### Acceptance Criteria
+
+1. WHEN an administrator finalizes and prints a document, THE System SHALL automatically save the final edited HTML content along with the metadata: resident ID, document type, certificate number, date issued, purpose, and issuing administrator ID.
+2. WHEN an administrator views a resident profile, THE System SHALL display a complete history of all documents issued to that resident, showing document type, date issued, purpose, issuing administrator, and certificate number.
+3. WHEN an administrator selects a document from the resident's history, THE System SHALL allow the administrator to view, download, and print the exact archived document.
+4. WHEN an administrator chooses to reissue a document, THE System SHALL generate a new working document from the current master template with a new certificate number, treating it as a new issuance and archiving it separately.
 
 ---
 

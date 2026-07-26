@@ -1,14 +1,15 @@
 # Implementation Plan
 
-- [ ] 1. Project setup and database schema
-  - Create the directory structure: `config/`, `controllers/`, `models/`, `views/layout/`, `assets/css`, `assets/js`, `assets/uploads/`, `sql/`
-  - Write `sql/schema.sql` with all table definitions: `admins`, `residents`, `households`, `household_members`, `certificates`, `settings`
+- [x] 1. Project setup and database schema
+  - Create the directory structure: `config/`, `controllers/`, `models/`, `templates/`, `views/layout/`, `assets/css`, `assets/js`, `assets/uploads/`, `sql/`
+  - Write `sql/schema.sql` with all table definitions: `admins`, `residents` (with `photo_path`), `households`, `household_members`, `certificates` (with `extra_fields` JSON), `document_archives`, `settings`
   - Write `config/database.php` with PDO connection singleton
   - Write `index.php` as the front controller / router using `$_GET['page']` and `$_GET['action']`
-  - Seed default admin account (username: `admin`, hashed password) and default settings rows in schema
-  - _Requirements: 1.1, 10.2_
+  - Seed default admin account (username: `admin`, hashed password) and default settings rows including `official_seal_path` and `chairman_signature_path`
+  - Download and bundle `quill.min.js` locally into `assets/js/`
+  - _Requirements: 1.1, 10.2, 11.1_
 
-- [ ] 2. Authentication module
+- [x] 2. Authentication module
 - [ ] 2.1 Implement Auth model and controller
   - Write `models/Auth.php` with `login($username, $password)`, `changePassword($adminId, $newPassword)`, `logout()`, and session guard helper `requireAuth()`
   - Write `controllers/AuthController.php` handling login POST, change-password POST, logout GET
@@ -28,14 +29,14 @@
   - Test valid login creates session, invalid login returns false, logout destroys session, session timeout invalidates session
   - _Requirements: 1.1, 1.2, 1.4, 1.5_
 
-- [ ] 3. Shared layout and Flash helper
+- [x] 3. Shared layout and Flash helper
   - Write `views/layout/header.php` (navbar, session user display) and `views/layout/sidebar.php` (nav links)
   - Write a `Flash` helper class that stores/retrieves one-time messages in `$_SESSION['flash']`
   - Write shared `views/layout/flash.php` partial for rendering flash messages
   - _Requirements: 1.2, 1.4_
 
-- [ ] 4. Resident Management module
-- [ ] 4.1 Implement Resident model
+- [x] 4. Resident Management module
+- [x] 4.1 Implement Resident model
   - Write `models/Resident.php` with methods: `create()`, `update()`, `delete()`, `findById()`, `search()`, `getAll()`, `calculateAge($birthdate)`
   - `calculateAge` uses PHP `DateTime::diff()` to return completed years
   - `delete()` also removes rows from `household_members`
@@ -45,7 +46,7 @@
   - **Property 8: Age calculation is correct for any birthdate**
   - **Validates: Requirements 3.6**
 
-- [ ] 4.3 Implement ResidentController and views
+- [x] 4.3 Implement ResidentController and views
   - Write `controllers/ResidentController.php` handling list, add, edit, delete, search, view actions
   - Write views: `views/residents/list.php`, `add.php`, `edit.php`, `profile.php`
   - Profile view renders all resident fields including calculated age, senior/PWD/solo parent tags
@@ -69,12 +70,12 @@
 
 - [ ] 5. Checkpoint — Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Household Management module
-- [ ] 6.1 Implement Household model
+- [x] 6. Household Management module
+- [x] 6.1 Implement Household model
   - Write `models/Household.php` with `create()`, `addMember()`, `removeMember()`, `findById()`, `getAll()`, `getMemberCount()`, `isHouseholdHead($residentId)`
   - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-- [ ] 6.2 Implement HouseholdController and views
+- [x] 6.2 Implement HouseholdController and views
   - Write `controllers/HouseholdController.php` handling list, create, view, add-member actions
   - Add deletion guard in `ResidentController::delete()`: call `Household::isHouseholdHead()` and block with reassignment prompt if true
   - Write views: `views/households/list.php`, `create.php`, `view.php`
@@ -84,8 +85,8 @@
   - **Property 9: Household creation and membership are round-trips**
   - **Validates: Requirements 4.1, 4.2**
 
-- [ ] 7. Dashboard module
-- [ ] 7.1 Implement Dashboard model and controller
+- [x] 7. Dashboard module
+- [x] 7.1 Implement Dashboard model and controller
   - Write `models/Dashboard.php` with `getStats()` returning total residents, households, male/female counts, senior count, PWD count
   - Write `controllers/DashboardController.php` fetching stats and recent 10 certificates
   - Write `views/dashboard/index.php` displaying all stats and recent issuances
@@ -95,41 +96,70 @@
   - **Property 3: Dashboard counts match the actual data**
   - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
 
-- [ ] 8. Certificate Issuance module
-- [ ] 8.1 Implement Certificate model
-  - Write `models/Certificate.php` with `issue($residentId, $type, $purpose, $adminId)`, `nextNumber($type)`, `findById()`, `getAll()`, `search()`
-  - `nextNumber()` runs `SELECT MAX(cert_number) ... WHERE YEAR(issued_at) = YEAR(NOW())` and returns MAX+1 or 1 if no rows
-  - _Requirements: 5.1, 5.2, 5.3, 5.5, 5.6_
+- [x] 8. Certificate Issuance module
+- [x] 8.1 Implement TemplateEngine and master templates
+  - Write `models/TemplateEngine.php` with `render($type, $data)` that loads the master template PHP file and replaces all `{{PLACEHOLDER}}` tokens with data values; image placeholders replaced with `<img>` tags using stored paths; unrecognized placeholders replaced with empty string
+  - Write `templates/clearance.php`, `templates/residency.php`, `templates/indigency.php` as hardcoded HTML layouts with placeholder tokens
+  - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-- [ ]* 8.2 Write property test for certificate number sequence (Property 10)
+- [ ]* 8.2 Write property test for template placeholder replacement (Property 12)
+  - **Property 12: Template placeholder replacement is complete**
+  - **Validates: Requirements 11.2, 11.3**
+
+- [x] 8.3 Implement Certificate model
+  - Write `models/Certificate.php` with `issue($residentId, $type, $purpose, $extraFields, $adminId)`, `nextNumber($type)`, `findById()`, `getAll()`, `search()`
+  - `nextNumber()` runs `SELECT MAX(cert_number) ... WHERE YEAR(issued_at) = YEAR(NOW())` and returns MAX+1 or 1 if no rows
+  - Add `extra_fields` JSON column handling for request-specific fields
+  - _Requirements: 5.1, 5.2, 5.3, 5.6_
+
+- [ ]* 8.4 Write property test for certificate number sequence (Property 10)
   - **Property 10: Certificate number sequence is strictly increasing per type per year**
   - **Validates: Requirements 5.2**
 
-- [ ] 8.3 Implement CertificateController and print views
-  - Write `controllers/CertificateController.php` handling issue form (GET/POST), print, and reprint actions
-  - Write `views/certificates/issue.php` (resident search + purpose form)
-  - Write `views/certificates/print_clearance.php`, `print_residency.php`, `print_indigency.php` — print-ready HTML/CSS layouts with `window.print()` on load
-  - Reprint action fetches existing record and renders the matching print view
-  - _Requirements: 5.1, 5.3, 5.4, 5.5, 5.6_
+- [x] 8.5 Implement DocumentArchive model
+  - Write `models/DocumentArchive.php` with `save($certificateId, $finalHtml)`, `findByCertificate($certificateId)`, `findByResident($residentId)`
+  - _Requirements: 12.1, 12.2, 12.3_
 
-- [ ]* 8.4 Write property test for certificate issuance round-trip (Property 11)
+- [ ]* 8.6 Write property test for document archive round-trip (Property 14)
+  - **Property 14: Document archive preserves final content**
+  - **Validates: Requirements 12.1, 12.3**
+
+- [x] 8.7 Implement CertificateController issuance flow and views
+  - Write `controllers/CertificateController.php` with three-step issuance flow:
+    1. `issue()` GET: select resident + enter request-specific fields (purpose, business name, remarks, etc.)
+    2. `preview()` POST: run TemplateEngine, store working document in session, load Quill editor with populated HTML
+    3. `finalize()` POST: receive edited HTML, save certificate record + document archive, render print view
+  - Write `views/certificates/issue.php` (step 1 form), `views/certificates/editor.php` (step 2 with Quill.js), `views/certificates/print.php` (step 3 print layout with `window.print()`)
+  - _Requirements: 5.1, 5.3, 5.4, 5.5, 5.6, 11.5_
+
+- [ ]* 8.8 Write property test for certificate issuance round-trip (Property 11)
   - **Property 11: Issued certificate data is a round-trip**
-  - **Validates: Requirements 5.1, 5.3, 5.4**
+  - **Validates: Requirements 5.1, 5.3**
 
-- [ ]* 8.5 Write property test for reprint preservation (Property 12)
-  - **Property 12: Reprint preserves original certificate data**
-  - **Validates: Requirements 5.5**
+- [ ]* 8.9 Write property test for editor not modifying master template (Property 13)
+  - **Property 13: Editor edits apply only to the working document**
+  - **Validates: Requirements 5.4, 11.5**
 
-- [ ] 9. Certificate Records module
-- [ ] 9.1 Implement Certificate Records view and search
-  - Write `controllers/CertificateController.php` list and search actions (add to existing controller)
-  - Write `views/certificates/records.php` paginated list and `views/certificates/detail.php` with reprint button
-  - Search queries filter by resident name (JOIN on residents) or cert_number
-  - _Requirements: 6.1, 6.2, 6.3_
+- [ ] 9. Certificate Records and Resident History module
+- [x] 9.1 Implement Certificate Records view and search
+  - Add list, search, and detail actions to `CertificateController.php`
+  - Write `views/certificates/records.php` (paginated list with multi-field search: name, cert number, type, date range, purpose, issuer)
+  - Write `views/certificates/detail.php` showing metadata + archived HTML in iframe + view/download/print/reissue buttons
+  - Reissue action generates a new working document from the current master template with a new cert number
+  - _Requirements: 6.1, 6.2, 6.3, 12.3, 12.4_
 
-- [ ]* 9.2 Write property test for certificate records search (Property 13)
-  - **Property 13: Certificate records search returns all and only matching records**
+- [ ]* 9.2 Write property test for certificate records search (Property 16)
+  - **Property 16: Certificate records search returns all and only matching records**
   - **Validates: Requirements 6.1, 6.2, 6.3**
+
+- [ ]* 9.3 Write property test for reissue independence (Property 15)
+  - **Property 15: Reissue creates a new independent record**
+  - **Validates: Requirements 12.4**
+
+- [ ] 9.4 Add resident document history to resident profile
+  - Update `views/residents/profile.php` to include a document history section listing all archived documents for that resident
+  - Each row links to `CertificateController::detail()`
+  - _Requirements: 12.2_
 
 - [ ] 10. Checkpoint — Ensure all tests pass, ask the user if questions arise.
 
@@ -140,24 +170,24 @@
   - Write `views/reports/index.php` (report type selector) and `views/reports/print.php` (print layout with barangay header and `window.print()`)
   - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ]* 11.2 Write property test for report filter correctness (Property 14)
-  - **Property 14: Report content matches the selected filter**
+- [ ]* 11.2 Write property test for report filter correctness (Property 17)
+  - **Property 17: Report content matches the selected filter**
   - **Validates: Requirements 7.1, 7.2**
 
 - [ ] 12. Barangay Settings module
 - [ ] 12.1 Implement Settings model and controller
   - Write `models/Settings.php` with `get($key)`, `set($key, $value)`, `getAll()`
-  - Write `controllers/SettingsController.php` handling settings form GET/POST and logo upload
-  - Logo upload: validate MIME type is image, save to `assets/uploads/`, store path in settings
+  - Write `controllers/SettingsController.php` handling settings form GET/POST and image uploads (logo, official seal, chairman signature)
+  - Each image upload: validate MIME type is image, save to `assets/uploads/`, store path in settings
   - Write `views/settings/index.php`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ]* 12.2 Write property test for settings persistence and application (Property 17)
-  - **Property 17: Settings persistence and application**
+- [ ]* 12.2 Write property test for settings persistence and application (Property 20)
+  - **Property 20: Settings persistence and application**
   - **Validates: Requirements 9.1, 9.2, 9.3**
 
 - [ ] 13. Integrate settings into certificates and reports
-  - Update all certificate print views and report print view to call `Settings::getAll()` and render barangay name, logo, captain, and secretary in the header/signature block
+  - Update all certificate master templates and report print view to call `Settings::getAll()` and render barangay name, logo, captain, secretary, official seal, and chairman signature in the header/signature block
   - _Requirements: 9.2, 7.2_
 
 - [ ] 14. Backup and Restore module
@@ -167,12 +197,12 @@
   - Write `views/backup/index.php` with backup download button and restore file upload form
   - _Requirements: 8.1, 8.2, 8.3_
 
-- [ ]* 14.2 Write property test for backup/restore round-trip (Property 15)
-  - **Property 15: Backup and restore is a round-trip**
+- [ ]* 14.2 Write property test for backup/restore round-trip (Property 18)
+  - **Property 18: Backup and restore is a round-trip**
   - **Validates: Requirements 8.1, 8.2**
 
-- [ ]* 14.3 Write property test for invalid restore rejection (Property 16)
-  - **Property 16: Invalid restore file leaves the database unchanged**
+- [ ]* 14.3 Write property test for invalid restore rejection (Property 19)
+  - **Property 19: Invalid restore file leaves the database unchanged**
   - **Validates: Requirements 8.3**
 
 - [ ] 15. Access control enforcement
@@ -181,8 +211,8 @@
   - Add a route map listing all protected URLs and confirm each one redirects to login when accessed without a session
   - _Requirements: 10.1, 10.3_
 
-- [ ]* 15.2 Write property test for unauthenticated access blocking (Property 18)
-  - **Property 18: Unauthenticated access is blocked for all protected routes**
+- [ ]* 15.2 Write property test for unauthenticated access blocking (Property 21)
+  - **Property 21: Unauthenticated access is blocked for all protected routes**
   - **Validates: Requirements 10.1, 10.3**
 
 - [ ] 16. Final Checkpoint — Ensure all tests pass, ask the user if questions arise.
