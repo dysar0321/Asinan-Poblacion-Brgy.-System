@@ -162,6 +162,7 @@ function loadCert(html) {
     // Style the editable state: highlight text on hover/focus so user
     // knows what's editable, but don't show ugly browser outlines
     const style = doc.createElement('style');
+    style.id = 'edit-hover-styles';
     style.textContent = `
         [contenteditable] { outline: none; }
         [contenteditable]:focus { outline: none; }
@@ -175,6 +176,16 @@ function loadCert(html) {
         img { pointer-events: none; user-select: none; }
     `;
     doc.head.appendChild(style);
+
+    // Hide hover highlights before printing, restore after
+    frame.contentWindow.addEventListener('beforeprint', function() {
+        const s = doc.getElementById('edit-hover-styles');
+        if (s) s.disabled = true;
+    });
+    frame.contentWindow.addEventListener('afterprint', function() {
+        const s = doc.getElementById('edit-hover-styles');
+        if (s) s.disabled = false;
+    });
 }
 
 loadCert(originalHtml);
@@ -223,6 +234,10 @@ document.getElementById('finalizeForm').addEventListener('submit', function(e) {
 
     // Turn off contentEditable before capturing so it doesn't end up archived
     doc.body.contentEditable = 'false';
+
+    // Remove the edit hover stylesheet so it isn't baked into the archive
+    const hoverStyle = doc.getElementById('edit-hover-styles');
+    if (hoverStyle) hoverStyle.remove();
 
     const fullHtml = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
 
