@@ -105,4 +105,5 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('captain_name', ''),
 ('secretary_name', ''),
 ('official_seal_path', ''),
-('chairman_signature_path', '');
+('chairman_signature_path', ''),
+('bagong_pilipinas_logo_path', '');

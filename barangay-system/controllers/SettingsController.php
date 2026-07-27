@@ -34,9 +34,10 @@ class SettingsController
         }
 
         $imageFields = [
-            'barangay_logo'       => 'barangay_logo_path',
-            'official_seal'       => 'official_seal_path',
-            'chairman_signature'  => 'chairman_signature_path',
+            'barangay_logo'           => 'barangay_logo_path',
+            'official_seal'           => 'official_seal_path',
+            'chairman_signature'      => 'chairman_signature_path',
+            'bagong_pilipinas_logo'   => 'bagong_pilipinas_logo_path',
         ];
 
         $uploadError = false;

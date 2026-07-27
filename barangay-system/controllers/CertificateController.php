@@ -59,11 +59,12 @@ class CertificateController
         $settings    = Settings::getAll();
         $certNumber  = Certificate::nextNumber($certType);
         $extraFields = [
-            'PURPOSE'       => $purpose,
-            'BUSINESS_NAME' => trim($_POST['business_name'] ?? ''),
-            'REMARKS'       => trim($_POST['remarks']       ?? ''),
-            'REQUESTED_BY'  => trim($_POST['requested_by']  ?? ''),
-            'RELATIONSHIP'  => trim($_POST['relationship']  ?? ''),
+            'PURPOSE'            => $purpose,
+            'BUSINESS_NAME'      => trim($_POST['business_name']      ?? ''),
+            'REMARKS'            => trim($_POST['remarks']            ?? ''),
+            'REQUESTED_BY'       => trim($_POST['requested_by']       ?? ''),
+            'RELATIONSHIP'       => trim($_POST['relationship']       ?? ''),
+            'RESIDENCY_DETAILS'  => trim($_POST['residency_details']  ?? ''),
         ];
 
         $data = TemplateEngine::buildData($resident, $settings, $extraFields, $certNumber, $certType);

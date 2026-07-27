@@ -84,6 +84,17 @@
                placeholder="e.g. Employment, Scholarship, Medical Assistance">
     </div>
 
+    <!-- Residency-specific: free-text details sentence shown in the body paragraph -->
+    <div class="form-group" id="residencyDetailsGroup" style="display:none;">
+        <label class="form-label">Residency Details <span class="required">*</span></label>
+        <textarea name="residency_details" id="residencyDetailsField" rows="3"
+                  class="form-control"
+                  placeholder="e.g. of legal age, a natural born Filipino citizen is personally known to me and a bonafide resident of this barangay at Asinan Poblacion Subic, Zambales since birth."></textarea>
+        <div class="text-muted text-sm mt-1" style="font-size:11px;">
+            This sentence will appear directly after the resident's name in the certificate body.
+        </div>
+    </div>
+
     <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
     <div class="form-row form-row-2">
         <div class="form-group">
@@ -119,6 +130,20 @@ const residents = <?= json_encode(array_map(function($r) {
         'addr' => $r['address'],
     ];
 }, $residents)) ?>;
+
+// Show/hide Residency Details field based on certificate type
+const certTypeSelect     = document.querySelector('select[name="cert_type"]');
+const residencyGroup     = document.getElementById('residencyDetailsGroup');
+const residencyField     = document.getElementById('residencyDetailsField');
+
+function toggleResidencyFields() {
+    const isResidency = certTypeSelect.value === 'Residency';
+    residencyGroup.style.display = isResidency ? 'block' : 'none';
+    residencyField.required = isResidency;
+}
+
+certTypeSelect.addEventListener('change', toggleResidencyFields);
+toggleResidencyFields(); // run on page load in case of browser back-fill
 
 const searchInput   = document.getElementById('residentSearch');
 const suggestionsEl = document.getElementById('suggestions');

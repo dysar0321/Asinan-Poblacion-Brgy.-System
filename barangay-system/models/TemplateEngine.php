@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 class TemplateEngine
 {
-    private static array $imagePlaceholders = ['PHOTO', 'BARANGAY_LOGO', 'OFFICIAL_SEAL', 'CHAIRMAN_SIGNATURE'];
+    private static array $imagePlaceholders = [
+        'PHOTO',
+        'BARANGAY_LOGO',
+        'OFFICIAL_SEAL',
+        'OFFICIAL_SEAL_WATERMARK',  // same image reused as background watermark in residency template
+        'BAGONG_PILIPINAS_LOGO',    // right-side header logo (residency template)
+        'CHAIRMAN_SIGNATURE',
+    ];
 
     /**
      * Render a certificate master template with the given data.
@@ -78,29 +85,53 @@ class TemplateEngine
         $age = (new DateTime($resident['birthdate']))->diff(new DateTime('today'))->y;
 
         return array_merge([
-            'FULL_NAME'           => trim($resident['first_name'] . ' '
-                                        . ($resident['middle_name'] ? $resident['middle_name'] . ' ' : '')
-                                        . $resident['last_name']),
-            'FIRST_NAME'          => $resident['first_name'],
-            'LAST_NAME'           => $resident['last_name'],
-            'MIDDLE_NAME'         => $resident['middle_name'] ?? '',
-            'ADDRESS'             => $resident['address'],
-            'BIRTHDATE'           => $resident['birthdate'],
-            'AGE'                 => (string) $age,
-            'SEX'                 => $resident['sex'],
-            'CIVIL_STATUS'        => $resident['civil_status'],
-            'CITIZENSHIP'         => $resident['citizenship'],
-            'DATE'                => date('F j, Y'),
-            'BARANGAY'            => $settings['barangay_name']         ?? '',
-            'CAPTAIN_NAME'        => $settings['captain_name']          ?? '',
-            'SECRETARY_NAME'      => $settings['secretary_name']        ?? '',
-            'BARANGAY_LOGO'       => $settings['barangay_logo_path']    ?? '',
-            'OFFICIAL_SEAL'       => $settings['official_seal_path']    ?? '',
-            'CHAIRMAN_SIGNATURE'  => $settings['chairman_signature_path'] ?? '',
-            'PHOTO'               => $resident['photo_path']            ?? '',
-            'CERT_NUMBER'         => str_pad((string) $certNumber, 4, '0', STR_PAD_LEFT),
-            'CERT_TYPE'           => $certType,
-            'CERT_YEAR'           => date('Y'),
+            'FULL_NAME'                 => trim($resident['first_name'] . ' '
+                                            . ($resident['middle_name'] ? $resident['middle_name'] . ' ' : '')
+                                            . $resident['last_name']),
+            'FIRST_NAME'                => $resident['first_name'],
+            'LAST_NAME'                 => $resident['last_name'],
+            'MIDDLE_NAME'               => $resident['middle_name'] ?? '',
+            'ADDRESS'                   => $resident['address'],
+            'BIRTHDATE'                 => $resident['birthdate'],
+            'AGE'                       => (string) $age,
+            'SEX'                       => $resident['sex'],
+            'CIVIL_STATUS'              => $resident['civil_status'],
+            'CITIZENSHIP'               => $resident['citizenship'],
+            // Full date for simple templates (e.g. "January 5, 2026")
+            'DATE'                      => date('F j, Y'),
+            // Broken-out date parts for the formal IN WITNESS WHEREOF closing
+            'DATE_DAY'                  => date('j'),
+            'DATE_SUFFIX'               => self::daySuffix((int) date('j')),
+            'DATE_MONTH'                => date('F'),
+            'DATE_YEAR'                 => date('Y'),
+            'BARANGAY'                  => $settings['barangay_name']               ?? '',
+            'CAPTAIN_NAME'              => $settings['captain_name']                ?? '',
+            'SECRETARY_NAME'            => $settings['secretary_name']              ?? '',
+            'BARANGAY_LOGO'             => $settings['barangay_logo_path']          ?? '',
+            'OFFICIAL_SEAL'             => $settings['official_seal_path']          ?? '',
+            'OFFICIAL_SEAL_WATERMARK'   => $settings['official_seal_path']          ?? '',  // reuses same seal as watermark
+            'BAGONG_PILIPINAS_LOGO'     => $settings['bagong_pilipinas_logo_path']  ?? '',
+            'CHAIRMAN_SIGNATURE'        => $settings['chairman_signature_path']     ?? '',
+            'PHOTO'                     => $resident['photo_path']                  ?? '',
+            'CERT_NUMBER'               => str_pad((string) $certNumber, 4, '0', STR_PAD_LEFT),
+            'CERT_TYPE'                 => $certType,
+            'CERT_YEAR'                 => date('Y'),
         ], $requestFields);
+    }
+
+    /**
+     * Returns the ordinal suffix (st, nd, rd, th) for a day number.
+     */
+    private static function daySuffix(int $day): string
+    {
+        if (in_array($day % 100, [11, 12, 13], true)) {
+            return 'th';
+        }
+        return match ($day % 10) {
+            1       => 'st',
+            2       => 'nd',
+            3       => 'rd',
+            default => 'th',
+        };
     }
 }

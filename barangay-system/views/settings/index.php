@@ -36,9 +36,10 @@
         <div class="form-section-title">Images</div>
         <?php
         $imageFields = [
-            ['key' => 'barangay_logo_path',       'input' => 'barangay_logo',      'label' => 'Barangay Logo'],
-            ['key' => 'official_seal_path',        'input' => 'official_seal',      'label' => 'Official Seal'],
-            ['key' => 'chairman_signature_path',   'input' => 'chairman_signature', 'label' => 'Chairman Signature'],
+            ['key' => 'barangay_logo_path',         'input' => 'barangay_logo',          'label' => 'Barangay Logo (left header seal)'],
+            ['key' => 'bagong_pilipinas_logo_path',  'input' => 'bagong_pilipinas_logo',  'label' => 'Bagong Pilipinas Logo (right header logo)'],
+            ['key' => 'official_seal_path',          'input' => 'official_seal',          'label' => 'Official Seal (watermark &amp; stamp)'],
+            ['key' => 'chairman_signature_path',     'input' => 'chairman_signature',     'label' => 'Chairman / Captain Signature'],
         ];
         foreach ($imageFields as $f): ?>
             <div class="form-group">
