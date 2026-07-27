@@ -269,7 +269,7 @@ body {
 
     <!-- Background Watermark Layer -->
     <div class="watermark-layer">
-        <img src="{{OFFICIAL_SEAL}}" alt="Barangay Seal Watermark" class="watermark-img">
+        <img src="{{OFFICIAL_SEAL_SRC}}" alt="Barangay Seal Watermark" class="watermark-img">
     </div>
 
     <!-- Content Canvas -->
@@ -278,7 +278,7 @@ body {
         <!-- Header Section -->
         <div class="header-section">
             <div class="header-logo-left">
-                {{BARANGAY_LOGO}}
+                <img src="{{BARANGAY_LOGO_SRC}}" alt="Barangay Seal" class="logo-img">
             </div>
             <div class="header-text-block">
                 <div>Republic of the Philippines</div>
@@ -288,7 +288,7 @@ body {
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
             <div class="header-logo-right">
-                {{BAGONG_PILIPINAS_LOGO}}
+                <img src="{{BAGONG_PILIPINAS_LOGO_SRC}}" alt="Bagong Pilipinas" class="logo-img">
             </div>
         </div>
 
@@ -335,7 +335,7 @@ body {
             </div>
             <div class="footer-right">
                 <div class="signature-block">
-                    {{CHAIRMAN_SIGNATURE}}
+                    <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="signature" style="display:block;margin:0 auto 4px;max-height:0.6in;max-width:2.4in;object-fit:contain;">
                     <div class="signature-line"></div>
                     <div class="signature-name">{{CAPTAIN_NAME}}</div>
                     <div class="signature-title">Punong Barangay</div>

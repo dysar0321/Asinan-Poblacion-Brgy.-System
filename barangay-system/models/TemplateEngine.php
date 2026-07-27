@@ -6,10 +6,6 @@ class TemplateEngine
 {
     private static array $imagePlaceholders = [
         'PHOTO',
-        'BARANGAY_LOGO',
-        'OFFICIAL_SEAL',
-        'OFFICIAL_SEAL_WATERMARK',  // same image reused as background watermark in residency template
-        'BAGONG_PILIPINAS_LOGO',    // right-side header logo (residency template)
         'CHAIRMAN_SIGNATURE',
     ];
 
@@ -45,9 +41,14 @@ class TemplateEngine
             if (strpos($html, $token) !== false) {
                 $value = $data[$key] ?? '';
                 if ($value && file_exists(__DIR__ . '/../' . $value)) {
-                    $replacement = '<img src="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
-                        . '" alt="' . htmlspecialchars(strtolower($key), ENT_QUOTES, 'UTF-8')
-                        . '" style="max-width:100%;height:auto;">';
+                    // Use an absolute URL so the image resolves correctly when the
+                    // rendered HTML is displayed inside an iframe or loaded standalone.
+                    $absoluteUrl = self::assetUrl($value);
+                    $replacement = '<img src="' . htmlspecialchars($absoluteUrl, ENT_QUOTES, 'UTF-8')
+                        . '" alt="' . htmlspecialchars(strtolower(str_replace('_', ' ', $key)), ENT_QUOTES, 'UTF-8')
+                        . '">';
+                    // Note: NO inline style — let the template's own CSS class control
+                    // dimensions, object-fit, filters (important for watermark images).
                 } else {
                     $replacement = '';
                     if ($value) {
@@ -113,10 +114,28 @@ class TemplateEngine
             'BAGONG_PILIPINAS_LOGO'     => $settings['bagong_pilipinas_logo_path']  ?? '',
             'CHAIRMAN_SIGNATURE'        => $settings['chairman_signature_path']     ?? '',
             'PHOTO'                     => $resident['photo_path']                  ?? '',
+            // Absolute URL versions — used directly in src="" attributes in templates
+            'BARANGAY_LOGO_SRC'         => self::assetUrl($settings['barangay_logo_path']          ?? ''),
+            'BAGONG_PILIPINAS_LOGO_SRC' => self::assetUrl($settings['bagong_pilipinas_logo_path']  ?? ''),
+            'OFFICIAL_SEAL_SRC'         => self::assetUrl($settings['official_seal_path']          ?? ''),
+            'CHAIRMAN_SIGNATURE_SRC'    => self::assetUrl($settings['chairman_signature_path']     ?? ''),
             'CERT_NUMBER'               => str_pad((string) $certNumber, 4, '0', STR_PAD_LEFT),
             'CERT_TYPE'                 => $certType,
             'CERT_YEAR'                 => date('Y'),
         ], $requestFields);
+    }
+
+    /**
+     * Build an absolute URL for an asset path (e.g. "assets/uploads/foo.jpg").
+     * This ensures images resolve correctly when the rendered HTML is displayed
+     * inside an iframe or opened as a standalone document.
+     */
+    private static function assetUrl(string $relativePath): string
+    {
+        $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
+        $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $base   = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+        return $scheme . '://' . $host . $base . '/' . ltrim($relativePath, '/');
     }
 
     /**
