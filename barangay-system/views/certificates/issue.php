@@ -95,6 +95,25 @@
         </div>
     </div>
 
+    <!-- Clearance-specific: Community Tax Certificate details -->
+    <div id="clearanceFieldsGroup" style="display:none;">
+        <div class="form-section-title" style="margin-top:12px;">Community Tax Certificate</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">CTA / CTC No.</label>
+                <input type="text" name="cta_number" class="form-control" placeholder="e.g. 13947982">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Issued At</label>
+                <input type="text" name="cta_issued_at" class="form-control" placeholder="e.g. Subic, Zambales">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date Issued</label>
+                <input type="text" name="cta_date_issued" class="form-control" placeholder="e.g. February 08, 2024">
+            </div>
+        </div>
+    </div>
+
     <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
     <div class="form-row form-row-2">
         <div class="form-group">
@@ -135,11 +154,17 @@ const residents = <?= json_encode(array_map(function($r) {
 const certTypeSelect     = document.querySelector('select[name="cert_type"]');
 const residencyGroup     = document.getElementById('residencyDetailsGroup');
 const residencyField     = document.getElementById('residencyDetailsField');
+const clearanceGroup     = document.getElementById('clearanceFieldsGroup');
 
 function toggleResidencyFields() {
-    const isResidency = certTypeSelect.value === 'Residency';
+    const val = certTypeSelect.value;
+    const isResidency = val === 'Residency';
+    const isClearance = val === 'Clearance';
+
     residencyGroup.style.display = isResidency ? 'block' : 'none';
     residencyField.required = isResidency;
+
+    clearanceGroup.style.display = isClearance ? 'block' : 'none';
 }
 
 certTypeSelect.addEventListener('change', toggleResidencyFields);
