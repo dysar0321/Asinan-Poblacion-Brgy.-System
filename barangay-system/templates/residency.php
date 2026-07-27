@@ -52,7 +52,7 @@ body {
     height: 5.15in;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.08;
+    opacity: 0.2;
 }
 
 .watermark-img {
@@ -239,6 +239,10 @@ body {
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
     pointer-events: none;
     z-index: 2;
 }
@@ -265,6 +269,8 @@ body {
         height: 11in !important;
         page-break-after: avoid;
         page-break-before: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 }
 
