@@ -322,7 +322,9 @@ body {
 
             <p class="main-paragraph">
                 This is to certify that <span class="highlight-text">{{FULL_NAME}}</span>,
-                {{RESIDENCY_DETAILS}}
+                of legal age, a natural born Filipino citizen is personally known to me and
+                a bonafide resident of this barangay at Asinan Poblacion Subic, Zambales
+                since birth.
             </p>
 
             <p class="secondary-paragraph">

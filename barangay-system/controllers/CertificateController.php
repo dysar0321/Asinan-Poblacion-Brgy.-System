@@ -64,7 +64,6 @@ class CertificateController
             'REMARKS'            => trim($_POST['remarks']            ?? ''),
             'REQUESTED_BY'       => trim($_POST['requested_by']       ?? ''),
             'RELATIONSHIP'       => trim($_POST['relationship']       ?? ''),
-            'RESIDENCY_DETAILS'  => trim($_POST['residency_details']  ?? ''),
             'CTA_NUMBER'         => trim($_POST['cta_number']         ?? ''),
             'CTA_ISSUED_AT'      => trim($_POST['cta_issued_at']      ?? ''),
             'CTA_DATE_ISSUED'    => trim($_POST['cta_date_issued']    ?? ''),
