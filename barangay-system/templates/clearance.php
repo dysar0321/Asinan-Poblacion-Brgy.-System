@@ -183,6 +183,14 @@ body {
     line-height: 1.7;
 }
 
+.view-classic .applicant-right {
+    width: 3in;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+}
+
 .view-classic .applicant-sig-line {
     width: 80%;
     height: 1px;
@@ -396,7 +404,7 @@ body {
 
         </div>
 
-        <!-- Applicant signature + thumbmarks -->
+        <!-- Applicant info (left) + Captain signature (right) -->
         <div class="applicant-section">
             <div class="applicant-left">
                 <div class="applicant-sig-line"></div>
@@ -405,27 +413,17 @@ body {
                 <div class="cta-line">Com. Tax Cert No. {{CTA_NUMBER}}</div>
                 <div class="cta-line">Issued at: {{CTA_ISSUED_AT}}</div>
                 <div class="cta-line">Date Issued: {{CTA_DATE_ISSUED}}</div>
-            </div>
-            <div class="thumbmark-box">
-                <div class="thumbmark-row">
-                    <div class="thumb-cell">LEFT</div>
-                    <div class="thumb-cell">RIGHT</div>
+                <!-- Thumbmarks directly below Date Issued -->
+                <div class="thumbmark-box" style="margin-top:10px; align-items:flex-start;">
+                    <div class="thumbmark-row">
+                        <div class="thumb-cell">LEFT</div>
+                        <div class="thumb-cell">RIGHT</div>
+                    </div>
+                    <div class="thumbmark-label" style="text-align:left;">Thumb Marks</div>
                 </div>
-                <div class="thumbmark-label">Thumb Marks</div>
             </div>
-        </div>
-
-        <!-- Validity notice -->
-        <div class="validity-notice">
-            This clearance is valid only for (3) three months from date of issuance.
-        </div>
-
-        <!-- Signature block -->
-        <div class="footer-section">
-            <div class="footer-left">
-                <!-- Physical stamp placement area — left blank intentionally -->
-            </div>
-            <div class="footer-right">
+            <!-- Captain signature block on the right -->
+            <div class="applicant-right">
                 <div class="signature-block">
                     <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="signature" style="display:block;margin:0 auto 4px;max-height:0.6in;max-width:2.4in;object-fit:contain;">
                     <div class="signature-line"></div>
@@ -433,6 +431,11 @@ body {
                     <div class="signature-title">Punong Barangay</div>
                 </div>
             </div>
+        </div>
+
+        <!-- Validity notice -->
+        <div class="validity-notice">
+            This clearance is valid only for (3) three months from date of issuance.
         </div>
 
         <!-- Bottom Corner Year Watermark -->
