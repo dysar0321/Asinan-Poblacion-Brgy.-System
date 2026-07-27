@@ -5,130 +5,189 @@
 <div class="page-header">
     <div>
         <div class="page-title">Review &amp; Edit Certificate</div>
-        <div class="page-sub">Click any text on the certificate to edit it directly. Changes apply only to this issuance.</div>
+        <div class="page-sub">Click any text on the certificate to edit it. The toolbar above applies formatting to selected text.</div>
     </div>
     <a href="index.php?page=certificates&action=issue" class="btn btn-secondary">← Start Over</a>
 </div>
 
 <?php require __DIR__ . '/../layout/flash.php'; ?>
 
+<div class="alert alert-info" style="margin-bottom:12px;">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    The master template is not modified. Edits here apply only to this issuance.
+</div>
+
+<link rel="stylesheet" href="assets/css/quill.snow.css">
+
 <style>
-/* Toolbar above the certificate */
-.cert-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #1e293b;
-    padding: 8px 12px;
-    border-radius: 8px 8px 0 0;
-    flex-wrap: wrap;
-}
-.cert-toolbar button {
-    background: #334155;
-    border: 1px solid #475569;
-    color: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 13px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s;
-}
-.cert-toolbar button:hover { background: #2563eb; border-color: #2563eb; }
-.cert-toolbar button.active { background: #2563eb; border-color: #2563eb; }
-.cert-toolbar .sep { width: 1px; height: 22px; background: #475569; margin: 0 4px; }
-.cert-toolbar select {
-    background: #334155;
-    border: 1px solid #475569;
-    color: #f1f5f9;
-    padding: 4px 6px;
-    border-radius: 5px;
-    font-size: 13px;
-    cursor: pointer;
-}
-.cert-toolbar .toolbar-hint {
-    margin-left: auto;
-    font-size: 12px;
-    color: #94a3b8;
+/* Wrap the Quill toolbar and the certificate together */
+.cert-editor-wrap {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
 }
 
-/* iframe wrapper */
-.cert-frame-outer {
-    background: #475569;
-    border-radius: 0 0 8px 8px;
-    padding: 16px;
-    overflow: auto;
+/* Reuse the Quill snow toolbar styles — we build our own toolbar
+   that looks identical but drives execCommand on the iframe */
+#quill-style-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #ccc;
+    background: #fff;
+    flex-wrap: wrap;
 }
+
+/* Mirror Quill's .ql-formats spacing */
+.ql-fmt {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    margin-right: 10px;
+}
+
+/* Mirror Quill snow button style */
+#quill-style-toolbar button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    font-size: 14px;
+    font-family: inherit;
+    transition: background 0.12s, color 0.12s;
+}
+#quill-style-toolbar button:hover { background: #f0f0f0; }
+#quill-style-toolbar button.ql-active { color: #06c; }
+
+/* Quill-style select */
+#quill-style-toolbar select {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: #444;
+    padding: 3px 4px;
+    height: 28px;
+    border-radius: 3px;
+}
+#quill-style-toolbar select:hover { background: #f0f0f0; }
+
+/* SVG icons inside buttons */
+#quill-style-toolbar button svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+/* The certificate iframe */
 #certFrame {
     display: block;
     width: 8.5in;
     height: 11in;
     border: none;
     background: #fff;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
     transform-origin: top left;
 }
 
-/* Action buttons */
-.editor-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
-    align-items: center;
+.cert-frame-bg {
+    background: #f1f5f9;
+    padding: 16px;
+    overflow: auto;
 }
-.edit-mode-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #bbf7d0;
-    border-radius: 20px;
-    padding: 4px 12px;
+
+/* Reset button */
+.reset-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #6b7280;
+    border-radius: 3px;
+    padding: 3px 10px;
     font-size: 12px;
-    font-weight: 600;
+    cursor: pointer;
 }
-.edit-mode-badge .dot {
-    width: 7px; height: 7px;
-    background: #16a34a;
-    border-radius: 50%;
-    animation: pulse 1.5s infinite;
-}
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-}
+.reset-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
 </style>
 
-<!-- Formatting toolbar -->
-<div class="cert-toolbar" id="certToolbar">
-    <button onclick="execCmd('bold')" title="Bold"><b>B</b></button>
-    <button onclick="execCmd('italic')" title="Italic"><i>I</i></button>
-    <button onclick="execCmd('underline')" title="Underline"><u>U</u></button>
-    <div class="sep"></div>
-    <button onclick="execCmd('justifyLeft')" title="Align Left">&#8676;</button>
-    <button onclick="execCmd('justifyCenter')" title="Center">&#8801;</button>
-    <button onclick="execCmd('justifyRight')" title="Align Right">&#8677;</button>
-    <button onclick="execCmd('justifyFull')" title="Justify">&#9636;</button>
-    <div class="sep"></div>
-    <select onchange="execCmdVal('fontSize', this.value); this.value='';" title="Font size">
-        <option value="">Size</option>
-        <option value="1">8pt</option>
-        <option value="2">10pt</option>
-        <option value="3">12pt</option>
-        <option value="4">14pt</option>
-        <option value="5">18pt</option>
-        <option value="6">24pt</option>
-        <option value="7">36pt</option>
-    </select>
-    <div class="sep"></div>
-    <button onclick="resetEdits()" title="Reset all edits to original" style="background:#7f1d1d;border-color:#991b1b;">↺ Reset</button>
-    <span class="toolbar-hint">Click any text on the certificate to edit</span>
-</div>
+<div class="cert-editor-wrap">
 
-<!-- Certificate in editable iframe -->
-<div class="cert-frame-outer" id="frameOuter">
-    <iframe id="certFrame" title="Certificate"></iframe>
+    <!-- Quill-style toolbar (drives iframe contenteditable) -->
+    <div id="quill-style-toolbar">
+        <div class="ql-fmt">
+            <!-- Bold -->
+            <button title="Bold" onclick="cmd('bold')">
+                <svg viewBox="0 0 18 18"><path class="ql-stroke" d="M5,4H9.5A2.5,2.5,0,0,1,12,6.5v0A2.5,2.5,0,0,1,9.5,9H5A0,0,0,0,1,5,9V4A0,0,0,0,1,5,4Z"/><path class="ql-stroke" d="M5,9h5.5A2.5,2.5,0,0,1,13,11.5v0A2.5,2.5,0,0,1,10.5,14H5a0,0,0,0,1,0,0V9A0,0,0,0,1,5,9Z"/></svg>
+            </button>
+            <!-- Italic -->
+            <button title="Italic" onclick="cmd('italic')">
+                <svg viewBox="0 0 18 18"><line class="ql-stroke" x1="7" x2="13" y1="4" y2="4"/><line class="ql-stroke" x1="5" x2="11" y1="14" y2="14"/><line class="ql-stroke" x1="8" x2="10" y1="14" y2="4"/></svg>
+            </button>
+            <!-- Underline -->
+            <button title="Underline" onclick="cmd('underline')">
+                <svg viewBox="0 0 18 18"><path class="ql-stroke" d="M5,3V9a4.012,4.012,0,0,0,4,4H9a4.012,4.012,0,0,0,4-4V3"/><rect class="ql-fill" height="1" rx="0.5" ry="0.5" width="12" x="3" y="15"/></svg>
+            </button>
+        </div>
+
+        <div class="ql-fmt">
+            <!-- Align left -->
+            <button title="Align Left" onclick="cmd('justifyLeft')">
+                <svg viewBox="0 0 18 18"><line class="ql-stroke" x1="3" x2="15" y1="9" y2="9"/><line class="ql-stroke" x1="3" x2="13" y1="14" y2="14"/><line class="ql-stroke" x1="3" x2="9" y1="4" y2="4"/></svg>
+            </button>
+            <!-- Align center -->
+            <button title="Center" onclick="cmd('justifyCenter')">
+                <svg viewBox="0 0 18 18"><line class="ql-stroke" x1="15" x2="3" y1="9" y2="9"/><line class="ql-stroke" x1="14" x2="4" y1="14" y2="14"/><line class="ql-stroke" x1="12" x2="6" y1="4" y2="4"/></svg>
+            </button>
+            <!-- Align right -->
+            <button title="Align Right" onclick="cmd('justifyRight')">
+                <svg viewBox="0 0 18 18"><line class="ql-stroke" x1="15" x2="3" y1="9" y2="9"/><line class="ql-stroke" x1="15" x2="5" y1="14" y2="14"/><line class="ql-stroke" x1="15" x2="9" y1="4" y2="4"/></svg>
+            </button>
+            <!-- Justify -->
+            <button title="Justify" onclick="cmd('justifyFull')">
+                <svg viewBox="0 0 18 18"><line class="ql-stroke" x1="15" x2="3" y1="9" y2="9"/><line class="ql-stroke" x1="15" x2="3" y1="14" y2="14"/><line class="ql-stroke" x1="15" x2="3" y1="4" y2="4"/></svg>
+            </button>
+        </div>
+
+        <div class="ql-fmt">
+            <!-- Font size -->
+            <select title="Font Size" onchange="cmdVal('fontSize', this.value); this.selectedIndex=0;">
+                <option value="" selected disabled>Size</option>
+                <option value="1">8pt</option>
+                <option value="2">10pt</option>
+                <option value="3">12pt</option>
+                <option value="4">14pt</option>
+                <option value="5">18pt</option>
+                <option value="6">24pt</option>
+                <option value="7">36pt</option>
+            </select>
+        </div>
+
+        <div class="ql-fmt">
+            <!-- Font color -->
+            <input type="color" title="Text Color" value="#000000"
+                   onchange="cmdVal('foreColor', this.value)"
+                   style="width:28px;height:28px;border:none;padding:2px;cursor:pointer;background:transparent;">
+        </div>
+
+        <!-- Reset -->
+        <button class="reset-btn" onclick="resetCert()" title="Undo all edits">↺ Reset</button>
+    </div>
+
+    <!-- Certificate canvas -->
+    <div class="cert-frame-bg" id="frameBg">
+        <iframe id="certFrame" title="Certificate"></iframe>
+    </div>
+
 </div>
 
 <!-- Finalize form -->
@@ -136,92 +195,83 @@
     <input type="hidden" name="csrf_token"
            value="<?= htmlspecialchars(Auth::generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="edited_html" id="editedHtmlInput">
-
-    <div class="editor-actions">
-        <span class="edit-mode-badge"><span class="dot"></span> Edit Mode Active</span>
+    <div class="d-flex gap-2" style="gap:10px;">
         <button type="submit" class="btn btn-primary">✅ Finalize &amp; Print</button>
         <a href="index.php?page=certificates&action=issue" class="btn btn-secondary">Cancel</a>
     </div>
 </form>
 
+<script src="assets/js/quill.min.js"></script>
 <script>
 const originalHtml = <?= json_encode($_SESSION['working_doc']['html'] ?? '') ?>;
-const frame        = document.getElementById('certFrame');
+const frame = document.getElementById('certFrame');
 
-// ── Write the certificate HTML into the iframe and make it editable ──────
+// ── Load certificate into iframe and enable contenteditable ───────────────
 function loadCert(html) {
     const doc = frame.contentDocument || frame.contentWindow.document;
     doc.open();
     doc.write(html);
     doc.close();
 
-    // Make the entire document body editable
     doc.body.contentEditable = 'true';
     doc.body.spellcheck = false;
+    doc.designMode = 'on'; // enables execCommand on the iframe document
 
-    // Style the editable state: highlight text on hover/focus so user
-    // knows what's editable, but don't show ugly browser outlines
+    // Inject editing styles into the iframe
     const style = doc.createElement('style');
     style.textContent = `
-        [contenteditable] { outline: none; }
+        body { outline: none; }
         [contenteditable]:focus { outline: none; }
-        /* Subtle blue highlight on hovered text nodes so user sees editable areas */
-        p:hover, span:hover, h1:hover, h2:hover, div:hover {
-            background: rgba(59, 130, 246, 0.06);
-            border-radius: 2px;
-            cursor: text;
-        }
-        /* Images should NOT be editable — keep them locked */
         img { pointer-events: none; user-select: none; }
+        ::selection { background: rgba(37,99,235,0.2); }
     `;
     doc.head.appendChild(style);
 }
 
 loadCert(originalHtml);
 
-// ── Scale iframe to fit the panel ────────────────────────────────────────
+// ── Scale iframe to fit the container ────────────────────────────────────
 function scaleFrame() {
-    const outer = document.getElementById('frameOuter');
-    const availW = outer.clientWidth - 32;       // minus padding
-    const paperW = 8.5 * 96;                     // 816px at 96dpi
+    const bg     = document.getElementById('frameBg');
+    const availW = bg.clientWidth - 32;
+    const paperW = 8.5 * 96;
     const scale  = Math.min(1, availW / paperW);
     frame.style.transform = 'scale(' + scale + ')';
-    // Collapse the dead space below the scaled-down frame
-    const scaledH = 11 * 96 * scale;
-    frame.style.marginBottom = (scaledH - 11 * 96) + 'px';
-    outer.style.height = (scaledH + 32) + 'px';
+    const scaledH = Math.round(11 * 96 * scale);
+    frame.style.marginBottom = (scaledH - Math.round(11 * 96)) + 'px';
+    bg.style.minHeight = (scaledH + 32) + 'px';
 }
-
 scaleFrame();
 window.addEventListener('resize', scaleFrame);
 
-// ── Toolbar commands (operate on the iframe's document) ──────────────────
-function execCmd(cmd) {
+// ── execCommand helpers ───────────────────────────────────────────────────
+function cmd(command) {
     const doc = frame.contentDocument || frame.contentWindow.document;
-    doc.execCommand(cmd, false, null);
+    doc.execCommand(command, false, null);
     frame.contentWindow.focus();
 }
 
-function execCmdVal(cmd, val) {
-    if (!val) return;
+function cmdVal(command, value) {
+    if (!value) return;
     const doc = frame.contentDocument || frame.contentWindow.document;
-    doc.execCommand(cmd, false, val);
+    doc.execCommand(command, false, value);
     frame.contentWindow.focus();
 }
 
-// ── Reset all edits back to original ────────────────────────────────────
-function resetEdits() {
-    if (confirm('Reset all edits and restore the original certificate text?')) {
+// ── Reset ─────────────────────────────────────────────────────────────────
+function resetCert() {
+    if (confirm('Reset all edits and restore the original certificate content?')) {
         loadCert(originalHtml);
         scaleFrame();
     }
 }
 
-// ── On submit: capture the full edited iframe HTML ───────────────────────
+// ── Finalize: capture full iframe HTML ────────────────────────────────────
 document.getElementById('finalizeForm').addEventListener('submit', function(e) {
-    const doc      = frame.contentDocument || frame.contentWindow.document;
+    const doc = frame.contentDocument || frame.contentWindow.document;
 
-    // Turn off contentEditable before capturing so it doesn't end up archived
+    // Disable editing before capture so the attribute isn't archived
+    doc.designMode = 'off';
     doc.body.contentEditable = 'false';
 
     const fullHtml = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
@@ -229,6 +279,7 @@ document.getElementById('finalizeForm').addEventListener('submit', function(e) {
     if (!fullHtml || fullHtml.length < 100) {
         e.preventDefault();
         alert('Document appears empty. Please do not delete all content.');
+        doc.designMode = 'on';
         doc.body.contentEditable = 'true';
         return;
     }
