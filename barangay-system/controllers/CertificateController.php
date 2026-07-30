@@ -18,7 +18,7 @@ class CertificateController
     {
         Auth::requireAuth();
         $residents  = Resident::getAll(1000);
-        $certTypes  = ['Clearance', 'Residency', 'Indigency'];
+        $certTypes  = ['Clearance', 'Residency', 'Indigency', 'FirstTimeJobSeeker', 'OathOfUndertaking'];
         $preselect  = (int) ($_GET['resident_id'] ?? 0);
         require __DIR__ . '/../views/certificates/issue.php';
     }
@@ -43,7 +43,7 @@ class CertificateController
         $certType   = $_POST['cert_type'] ?? '';
         $purpose    = trim($_POST['purpose'] ?? '');
 
-        if (!$residentId || !in_array($certType, ['Clearance', 'Residency', 'Indigency'], true) || !$purpose) {
+        if (!$residentId || !in_array($certType, ['Clearance', 'Residency', 'Indigency', 'FirstTimeJobSeeker', 'OathOfUndertaking'], true) || !$purpose) {
             Flash::set('error', 'Please fill in all required fields.');
             header('Location: index.php?page=certificates&action=issue');
             exit;
@@ -59,11 +59,15 @@ class CertificateController
         $settings    = Settings::getAll();
         $certNumber  = Certificate::nextNumber($certType);
         $extraFields = [
-            'PURPOSE'       => $purpose,
-            'BUSINESS_NAME' => trim($_POST['business_name'] ?? ''),
-            'REMARKS'       => trim($_POST['remarks']       ?? ''),
-            'REQUESTED_BY'  => trim($_POST['requested_by']  ?? ''),
-            'RELATIONSHIP'  => trim($_POST['relationship']  ?? ''),
+            'PURPOSE'            => $purpose,
+            'BUSINESS_NAME'      => trim($_POST['business_name']      ?? ''),
+            'REMARKS'            => trim($_POST['remarks']            ?? ''),
+            'REQUESTED_BY'       => trim($_POST['requested_by']       ?? ''),
+            'RELATIONSHIP'       => trim($_POST['relationship']       ?? ''),
+            'CTA_NUMBER'         => trim($_POST['cta_number']         ?? ''),
+            'CTA_ISSUED_AT'      => trim($_POST['cta_issued_at']      ?? ''),
+            'CTA_DATE_ISSUED'    => trim($_POST['cta_date_issued']    ?? ''),
+            'YEARS_OF_RESIDENCY' => trim($_POST['years_of_residency'] ?? ''),
         ];
 
         $data = TemplateEngine::buildData($resident, $settings, $extraFields, $certNumber, $certType);

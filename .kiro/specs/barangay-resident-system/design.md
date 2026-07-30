@@ -53,7 +53,13 @@ Browser (Chrome/Edge/Firefox)
 │   ├── Resident.php
 │   ├── Household.php
 │   ├── Certificate.php
-│   └── Settings.php
+│   ├── DocumentArchive.php
+│   ├── Settings.php
+│   └── TemplateEngine.php
+├── templates/
+│   ├── clearance.php          (master template — developer-maintained)
+│   ├── residency.php
+│   └── indigency.php
 ├── views/
 │   ├── layout/
 │   │   ├── header.php
@@ -63,6 +69,11 @@ Browser (Chrome/Edge/Firefox)
 │   ├── residents/
 │   ├── households/
 │   ├── certificates/
+│   │   ├── issue.php          (step 1: select resident + request fields)
+│   │   ├── editor.php         (step 2: in-app Quill editor)
+│   │   ├── print.php          (step 3: print-ready layout)
+│   │   ├── records.php
+│   │   └── detail.php
 │   ├── reports/
 │   ├── backup/
 │   └── settings/
@@ -70,7 +81,8 @@ Browser (Chrome/Edge/Firefox)
 │   ├── css/
 │   │   └── tailwind.css       (pre-built Tailwind output, no CDN needed)
 │   ├── js/
-│   └── uploads/               (barangay logo storage)
+│   │   └── quill.min.js       (bundled locally for offline use)
+│   └── uploads/               (barangay logo, official seal, signatures, resident photos)
 └── sql/
     └── schema.sql             (initial DB setup)
 ```
@@ -102,15 +114,24 @@ Browser (Chrome/Edge/Firefox)
 - Deletion protection: if household head is being deleted, prompt reassignment first
 
 ### Certificate Issuance Component
-- `CertificateController::issue()` pulls resident data, assigns certificate number, persists record
-- Certificate number logic: `SELECT MAX(cert_number) FROM certificates WHERE type = ? AND YEAR(issued_at) = YEAR(NOW())`; increments by 1, resets to 1 each new year
-- Print view renders a clean HTML/CSS template loaded in a new browser tab with `window.print()` triggered automatically
-- Reprint fetches existing record and renders same print view
+- `CertificateController::issue()` flow:
+  1. Administrator selects resident + certificate type + request-specific fields (purpose, etc.)
+  2. `TemplateEngine::render($type, $data)` loads the master template PHP file and replaces all `{{PLACEHOLDER}}` tokens with data from resident, settings, and request fields; image placeholders replaced with `<img>` tags
+  3. A working document (populated HTML string) is stored temporarily in the session
+  4. Administrator is redirected to the in-app editor view
+- **In-App Editor**: Uses [Quill.js](https://quilljs.com/) (bundled locally, no CDN) — a lightweight rich text editor loaded with the working document HTML; allows text edits, paragraph changes, alignment, and spacing; edits apply only to the current working document
+- On finalize: edited HTML is submitted via POST, certificate record + archived document are saved, print view rendered
+- Certificate number logic: `SELECT MAX(cert_number) FROM certificates WHERE cert_type = ? AND YEAR(issued_at) = YEAR(NOW())`; increments by 1, resets to 1 each new year
 
 ### Certificate Records Component
-- List view with pagination
-- Search by resident name or certificate number
-- Detail view with reprint button
+- List view with pagination and multi-field search (name, cert number, type, date range, purpose, issuer)
+- Detail view shows metadata + archived HTML rendered in an iframe + download/print/reissue buttons
+- Reissue generates a fresh working document from the current master template with a new cert number
+
+### Resident Document History Component
+- Accessible from the resident profile view
+- Lists all archived documents for that resident: type, date, purpose, issuer, cert number
+- Each row links to the archived document detail view
 
 ### Reports Component
 - Each report type maps to a SQL query
@@ -156,6 +177,7 @@ Browser (Chrome/Edge/Firefox)
 | is_senior | TINYINT(1) | auto-tagged if age >= 60 |
 | is_pwd | TINYINT(1) | |
 | is_solo_parent | TINYINT(1) | |
+| photo_path | VARCHAR(255) | nullable — resident photo for {{PHOTO}} |
 | created_at | TIMESTAMP | |
 | updated_at | TIMESTAMP | |
 
@@ -182,8 +204,17 @@ Browser (Chrome/Edge/Firefox)
 | cert_type | ENUM('Clearance','Residency','Indigency') | |
 | resident_id | INT FK → residents.id | |
 | purpose | VARCHAR(255) | |
+| extra_fields | JSON | request-specific fields (business name, remarks, etc.) |
 | issued_at | TIMESTAMP | |
 | issued_by | INT FK → admins.id | |
+
+### `document_archives`
+| Column | Type | Notes |
+|---|---|---|
+| id | INT PK AUTO_INCREMENT | |
+| certificate_id | INT FK → certificates.id | |
+| final_html | LONGTEXT | exact final edited HTML of the printed document |
+| created_at | TIMESTAMP | |
 
 ### `settings`
 | Column | Type | Notes |
@@ -191,7 +222,28 @@ Browser (Chrome/Edge/Firefox)
 | key | VARCHAR(50) PK | |
 | value | TEXT | |
 
-**Default settings keys:** `barangay_name`, `barangay_logo_path`, `captain_name`, `secretary_name`
+**Default settings keys:** `barangay_name`, `barangay_logo_path`, `captain_name`, `secretary_name`, `official_seal_path`, `chairman_signature_path`
+
+**Supported placeholders in master templates:**
+
+| Placeholder | Source |
+|---|---|
+| `{{FULL_NAME}}` | residents |
+| `{{FIRST_NAME}}` | residents |
+| `{{LAST_NAME}}` | residents |
+| `{{ADDRESS}}` | residents |
+| `{{DATE}}` | current date |
+| `{{BARANGAY}}` | settings: barangay_name |
+| `{{PURPOSE}}` | request-specific field |
+| `{{PHOTO}}` | residents: photo_path |
+| `{{BARANGAY_LOGO}}` | settings: barangay_logo_path |
+| `{{OFFICIAL_SEAL}}` | settings: official_seal_path |
+| `{{CHAIRMAN_SIGNATURE}}` | settings: chairman_signature_path |
+| `{{CERT_NUMBER}}` | generated |
+| `{{BUSINESS_NAME}}` | request-specific field |
+| `{{REMARKS}}` | request-specific field |
+| `{{REQUESTED_BY}}` | request-specific field |
+| `{{RELATIONSHIP}}` | request-specific field |
 
 ---
 
@@ -265,47 +317,65 @@ Browser (Chrome/Edge/Firefox)
 
 **Property 11: Issued certificate data is a round-trip**
 *For any* resident and any certificate issuance (with a given purpose and type), retrieving the stored certificate record SHALL return the exact resident ID, certificate type, purpose, and issuance date. Rendering the certificate print view SHALL include the resident's stored name and the certificate number.
-**Validates: Requirements 5.1, 5.3, 5.4**
+**Validates: Requirements 5.1, 5.3**
 
 ---
 
-**Property 12: Reprint preserves original certificate data**
-*For any* previously issued certificate, reprinting it SHALL render the same certificate number and issuance date as the original issuance, not a new number or the current date.
-**Validates: Requirements 5.5**
+**Property 12: Template placeholder replacement is complete**
+*For any* master template and any resident+settings data object, after `TemplateEngine::render()` runs, the rendered HTML string SHALL contain no remaining `{{PLACEHOLDER}}` tokens and SHALL contain the corresponding data values for all recognized placeholders.
+**Validates: Requirements 11.2, 11.3**
 
 ---
 
-**Property 13: Certificate records search returns all and only matching records**
-*For any* search term applied to certificate records, the result SHALL include all records where the resident name or certificate number contains the term, and SHALL exclude all records that do not match.
+**Property 13: Editor edits apply only to the working document**
+*For any* edit made in the in-app editor and any master template, the master template file content SHALL remain byte-for-byte identical before and after the editing session.
+**Validates: Requirements 5.4, 11.5**
+
+---
+
+**Property 14: Document archive preserves final content**
+*For any* finalized document, the `final_html` stored in `document_archives` SHALL exactly match the HTML that was submitted by the editor at finalization time, and SHALL be retrievable and renderable for that certificate record.
+**Validates: Requirements 12.1, 12.3**
+
+---
+
+**Property 15: Reissue creates a new independent record**
+*For any* archived document that is reissued, the new certificate record SHALL have a different certificate number and a new issuance timestamp, and the original archive record SHALL remain unchanged.
+**Validates: Requirements 12.4**
+
+---
+
+**Property 16: Certificate records search returns all and only matching records**
+*For any* search term applied to certificate records, the result SHALL include all records where the resident name, certificate number, document type, purpose, or issuing administrator matches the term, and SHALL exclude all records that do not match.
 **Validates: Requirements 6.1, 6.2, 6.3**
 
 ---
 
-**Property 14: Report content matches the selected filter**
-*For any* report type and any dataset, the generated report SHALL include exactly the records that satisfy the report's filter criterion (e.g., Senior Citizen report includes only residents with `is_senior = 1`), and the rendered output SHALL include the barangay name and current date in the header.
+**Property 17: Report content matches the selected filter**
+*For any* report type and any dataset, the generated report SHALL include exactly the records that satisfy the report's filter criterion (e.g. Senior Citizen report includes only residents with `is_senior = 1`), and the rendered output SHALL include the barangay name and current date in the header.
 **Validates: Requirements 7.1, 7.2**
 
 ---
 
-**Property 15: Backup and restore is a round-trip**
+**Property 18: Backup and restore is a round-trip**
 *For any* database state, performing a backup and then a restore from that backup on an empty database SHALL produce a database state that is equivalent to the original (same rows in all tables).
 **Validates: Requirements 8.1, 8.2**
 
 ---
 
-**Property 16: Invalid restore file leaves the database unchanged**
+**Property 19: Invalid restore file leaves the database unchanged**
 *For any* malformed or invalid SQL file uploaded as a restore source, the restore operation SHALL return an error, and the database state after the failed restore SHALL be identical to the database state before the attempt.
 **Validates: Requirements 8.3**
 
 ---
 
-**Property 17: Settings persistence and application**
-*For any* set of barangay settings values (name, captain, secretary, logo path), saving them and then retrieving them SHALL return the same values. Rendering any certificate or report SHALL include those values in the output.
+**Property 20: Settings persistence and application**
+*For any* set of barangay settings values (name, captain, secretary, logo path, seal path, signature path), saving them and then retrieving them SHALL return the same values. Rendering any certificate or report SHALL include those values in the output.
 **Validates: Requirements 9.1, 9.2, 9.3**
 
 ---
 
-**Property 18: Unauthenticated access is blocked for all protected routes**
+**Property 21: Unauthenticated access is blocked for all protected routes**
 *For any* protected route in the system accessed without a valid session, the system SHALL redirect to the login page or return an HTTP 401/403 response, and SHALL NOT return any resident, household, certificate, or settings data.
 **Validates: Requirements 10.1, 10.3**
 
@@ -319,9 +389,12 @@ Browser (Chrome/Edge/Firefox)
 | Submitting resident form with missing required fields | PHP validation returns field-level error messages, no DB write |
 | Deleting a household head without reassignment | Deletion blocked, user shown reassignment prompt |
 | Certificate issuance for non-existent resident | 404 redirect with error message |
+| Template placeholder with no matching data value | Placeholder replaced with empty string, missing field logged |
+| Image placeholder with missing or invalid file path | `<img>` tag rendered with empty `src`, error logged; does not block issuance |
+| Finalizing a document with no edited content submitted | Validation rejects the finalize action and returns the editor with an error |
 | Backup `mysqldump` command failure | User shown error, no broken file delivered |
 | Restore with invalid/malformed SQL file | Restore aborted within transaction rollback, error displayed |
-| Logo upload with non-image file type | File rejected, error message shown, settings unchanged |
+| Logo/seal/signature upload with non-image file type | File rejected, error message shown, settings unchanged |
 | Session timeout on protected page | Redirect to login with "session expired" message |
 
 All user-facing errors use a shared `Flash` helper that stores messages in `$_SESSION['flash']` and renders them once on the next page load.
@@ -360,11 +433,14 @@ Properties to implement as property-based tests:
 - **Property 8** — Generate random birthdates; assert `calculateAge` equals floor-year-difference from today
 - **Property 9** — Generate random households with members; assert round-trip retrieval equality
 - **Property 10** — Generate random sequences of certificate issuances per type; assert number sequence is 1..N with year reset
-- **Property 11** — Generate random residents and issue certificates; assert stored record matches input and render contains name
-- **Property 12** — Issue a certificate, then reprint; assert reprint contains identical number and date
-- **Property 13** — Generate random certificate datasets and search terms; assert certificate search filter correctness
-- **Property 14** — Generate random resident datasets; assert each report type returns only qualifying residents and header contains barangay name
-- **Property 15** — Populate DB with random data, backup, restore to empty DB; assert final state equals original
-- **Property 16** — Generate random invalid SQL strings; assert restore rejects them and DB state is unchanged
-- **Property 17** — Generate random settings values; assert save→retrieve round-trip and presence in rendered output
-- **Property 18** — For every defined protected route, make a request without a session; assert redirect or 401/403 with no data leaked
+- **Property 11** — Generate random residents and issue certificates; assert stored record matches input and render contains name and cert number
+- **Property 12** — Generate random template strings with known placeholders and random data objects; assert rendered output contains no remaining `{{}}` tokens and contains the data values
+- **Property 13** — Generate random working documents and random edits; assert master template file is byte-identical before and after
+- **Property 14** — Generate random finalized documents; assert archived `final_html` equals submitted editor HTML and is retrievable
+- **Property 15** — Issue a certificate, reissue it; assert new cert number differs and original archive is unchanged
+- **Property 16** — Generate random certificate datasets and multi-field search terms; assert certificate search filter correctness
+- **Property 17** — Generate random resident datasets; assert each report type returns only qualifying residents and header contains barangay name
+- **Property 18** — Populate DB with random data, backup, restore to empty DB; assert final state equals original
+- **Property 19** — Generate random invalid SQL strings; assert restore rejects them and DB state is unchanged
+- **Property 20** — Generate random settings values; assert save→retrieve round-trip and presence in rendered output
+- **Property 21** — For every defined protected route, make a request without a session; assert redirect or 401/403 with no data leaked

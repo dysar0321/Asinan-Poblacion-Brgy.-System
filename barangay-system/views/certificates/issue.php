@@ -84,6 +84,32 @@
                placeholder="e.g. Employment, Scholarship, Medical Assistance">
     </div>
 
+    <!-- Clearance-specific: Community Tax Certificate details -->
+    <div id="clearanceFieldsGroup" style="display:none;">
+        <div class="form-section-title" style="margin-top:12px;">Community Tax Certificate</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">CTA / CTC No.</label>
+                <input type="text" name="cta_number" class="form-control" placeholder="e.g. 13947982">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Issued At</label>
+                <input type="text" name="cta_issued_at" class="form-control" placeholder="e.g. Subic, Zambales">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date Issued</label>
+                <input type="text" name="cta_date_issued" class="form-control" placeholder="e.g. February 08, 2024">
+            </div>
+        </div>
+    </div>
+
+    <!-- First Time Job Seeker / Oath of Undertaking: Years of Residency -->
+    <div class="form-group" id="yearsOfResidencyGroup" style="display:none;margin-top:12px;">
+        <label class="form-label">Years of Residency <span class="required">*</span></label>
+        <input type="number" name="years_of_residency" min="1" max="100" class="form-control"
+               placeholder="e.g. 20">
+    </div>
+
     <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
     <div class="form-row form-row-2">
         <div class="form-group">
@@ -119,6 +145,21 @@ const residents = <?= json_encode(array_map(function($r) {
         'addr' => $r['address'],
     ];
 }, $residents)) ?>;
+
+// Show/hide Clearance-specific fields based on certificate type
+const certTypeSelect = document.querySelector('select[name="cert_type"]');
+const clearanceGroup = document.getElementById('clearanceFieldsGroup');
+const yearsOfResidencyGroup = document.getElementById('yearsOfResidencyGroup');
+
+function toggleCertFields() {
+    const val = certTypeSelect.value;
+    clearanceGroup.style.display = (val === 'Clearance') ? 'block' : 'none';
+    yearsOfResidencyGroup.style.display =
+        (val === 'FirstTimeJobSeeker' || val === 'OathOfUndertaking') ? 'block' : 'none';
+}
+
+certTypeSelect.addEventListener('change', toggleCertFields);
+toggleCertFields();
 
 const searchInput   = document.getElementById('residentSearch');
 const suggestionsEl = document.getElementById('suggestions');
