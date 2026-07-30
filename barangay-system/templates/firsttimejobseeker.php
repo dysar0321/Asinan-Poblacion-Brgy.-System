@@ -9,7 +9,7 @@
    FONTS
 ========================================================================== */
 :root {
-    --font-classic: 'Tahoma', system-ui, -apple-system, sans-serif;
+    --font-classic: 'Century Schoolbook', 'Century Schoolbook L', Georgia, serif;
 }
 
 * {
@@ -74,6 +74,7 @@ body {
 ========================================================================== */
 .view-classic {
     font-family: var(--font-classic);
+    font-size: 11pt;
 }
 
 .view-classic .header-section {
@@ -111,7 +112,7 @@ body {
 }
 
 .view-classic .header-text-block .highlight-brgy {
-    font-size: 12pt;
+    font-size: 11pt;
 }
 
 .view-classic .header-text-block .office-title {
@@ -127,8 +128,8 @@ body {
 }
 
 .view-classic .cert-title {
-    font-family: 'Inter', 'Arial Black', sans-serif;
-    font-size: 26pt;
+    font-family: var(--font-classic);
+    font-size: 11pt;
     font-weight: 800;
     color: #124768;
     letter-spacing: -0.01em;
@@ -144,7 +145,7 @@ body {
 
 /* Body Text Section */
 .view-classic .body-section {
-    font-size: 12pt;
+    font-size: 11pt;
     line-height: 1.7;
     color: #000000;
     margin-top: 0.15in;
@@ -169,13 +170,12 @@ body {
 }
 
 .view-classic .validity-notice {
-    font-size: 9pt;
-    font-weight: bold;
-    border: 1px solid #000;
-    padding: 4px 8px;
-    display: inline-block;
+    font-size: 11pt;
+    font-weight: normal;
     margin-top: 0.1in;
     margin-bottom: 0.15in;
+    text-align: center;
+    font-style: italic;
 }
 
 .view-classic .highlight-text {
@@ -200,10 +200,19 @@ body {
     text-align: center;
 }
 
+.view-classic .sig-slot {
+    height: 0.75in;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
 .view-classic .sig-label {
     font-size: 11pt;
-    margin-bottom: 4px;
+    font-weight: bold;
     text-align: left;
+    width: 100%;
+    margin-bottom: 30px;
 }
 
 .view-classic .signature-line {
@@ -215,7 +224,7 @@ body {
 
 .view-classic .signature-name {
     font-weight: bold;
-    font-size: 12pt;
+    font-size: 11pt;
 }
 
 .view-classic .signature-title {
@@ -224,37 +233,9 @@ body {
 }
 
 .view-classic .sig-date {
-    font-size: 10pt;
+    font-size: 11pt;
     margin-top: 4px;
     color: #374151;
-}
-
-/* Decorative Year Watermark (bottom right) */
-.view-classic .decorative-year-watermark {
-    position: absolute;
-    bottom: 0.3in;
-    right: 0.6in;
-    font-family: 'Arial Black', sans-serif;
-    font-size: 36pt;
-    font-weight: 900;
-    text-shadow: 2px 2px 0px rgba(192, 192, 192, 0.2);
-    background: linear-gradient(90deg,
-        #A603AB 0%,
-        #E81766 12%,
-        #EE3F17 27%,
-        #FFFF00 48%,
-        #1A8D48 65%,
-        #0819FB 79%,
-        #A603AB 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    pointer-events: none;
-    z-index: 2;
 }
 
 @media print {
@@ -355,28 +336,28 @@ body {
 
             <!-- Left: Punong Barangay -->
             <div class="sig-col-left">
-                <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="Chairman Signature"
-                     style="display:block;margin:0 auto 4px;max-height:0.6in;max-width:2.4in;object-fit:contain;">
+                <div class="sig-slot">
+                    <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="Chairman Signature"
+                         style="display:block;max-height:0.6in;max-width:2.4in;object-fit:contain;">
+                </div>
                 <div class="signature-line"></div>
                 <div class="signature-name">{{CAPTAIN_NAME}}</div>
                 <div class="signature-title">Punong Barangay</div>
-                <div class="sig-date">Date: ____________________</div>
+                <div class="sig-date">{{DATE_MONTH}} {{DATE_DAY}}, {{DATE_YEAR}}</div>
             </div>
 
             <!-- Right: Witnessed by Secretary -->
             <div class="sig-col-right">
-                <div class="sig-label">Witnessed by:</div>
-                <div style="height:0.6in;"></div>
+                <div class="sig-slot">
+                    <div class="sig-label">Witnessed by:</div>
+                </div>
                 <div class="signature-line"></div>
                 <div class="signature-name">{{SECRETARY_NAME}}</div>
                 <div class="signature-title">Barangay Secretary</div>
-                <div class="sig-date">Date: ____________________</div>
+                <div class="sig-date">{{DATE_MONTH}} {{DATE_DAY}}, {{DATE_YEAR}}</div>
             </div>
 
         </div>
-
-        <!-- Bottom Corner Year Watermark -->
-        <div class="decorative-year-watermark">{{CERT_YEAR}}</div>
 
     </div>
 </div>
