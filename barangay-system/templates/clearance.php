@@ -226,6 +226,13 @@ body {
     gap: 6px;
 }
 
+.view-classic .thumb-cell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
 .view-classic .thumb-cell {
     width: 0.9in;
     height: 0.9in;
@@ -236,19 +243,22 @@ body {
     font-size: 9pt;
 }
 
-.view-classic .thumbmark-label {
+.view-classic .thumb-cell-label {
     font-size: 9pt;
     text-align: center;
+    width: 0.9in;
 }
 
 /* Validity notice */
 .view-classic .validity-notice {
     font-size: 9pt;
     font-weight: bold;
-    border: 1px solid #000;
+    font-style: italic;
     padding: 4px 8px;
     display: inline-block;
     margin-bottom: 0.1in;
+    text-align: center;
+
 }
 
 /* Footer & Signatures */
@@ -416,10 +426,15 @@ body {
                 <!-- Thumbmarks directly below Date Issued -->
                 <div class="thumbmark-box" style="margin-top:10px; align-items:flex-start;">
                     <div class="thumbmark-row">
-                        <div class="thumb-cell">LEFT</div>
-                        <div class="thumb-cell">RIGHT</div>
+                        <div class="thumb-cell-wrap">
+                            <div class="thumb-cell"></div>
+                            <div class="thumb-cell-label">Left Thumb  </div>
+                        </div>
+                        <div class="thumb-cell-wrap">
+                            <div class="thumb-cell"></div>
+                            <div class="thumb-cell-label">Right Thumb</div>
+                        </div>
                     </div>
-                    <div class="thumbmark-label" style="text-align:left;">Thumb Marks</div>
                 </div>
             </div>
             <!-- Captain signature block on the right -->

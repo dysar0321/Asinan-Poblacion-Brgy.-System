@@ -339,7 +339,7 @@ body {
             </p>
 
             <p class="signoff-paragraph">
-                IN WITNESS WHEREOF, I have here unto set my hand and affixed the official
+                <strong>IN WITNESS WHEREOF</strong>, I have here unto set my hand and affixed the official
                 seal of this office, and issued this presents in the Municipality of Subic,
                 Province of Zambales this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
                 day of <span class="highlight-text">{{DATE_MONTH}}</span>,

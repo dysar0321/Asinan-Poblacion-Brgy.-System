@@ -9,7 +9,7 @@
    FONTS
 ========================================================================== */
 :root {
-    --font-classic: 'Tahoma', system-ui, -apple-system, sans-serif;
+    --font-classic: 'Century Schoolbook', 'Century Schoolbook L', Georgia, serif;
 }
 
 * {
@@ -74,6 +74,7 @@ body {
 ========================================================================== */
 .view-classic {
     font-family: var(--font-classic);
+    font-size: 11pt;
 }
 
 .view-classic .header-section {
@@ -111,7 +112,7 @@ body {
 }
 
 .view-classic .header-text-block .highlight-brgy {
-    font-size: 12pt;
+    font-size: 11pt;
 }
 
 .view-classic .header-text-block .office-title {
@@ -127,8 +128,8 @@ body {
 }
 
 .view-classic .cert-title {
-    font-family: 'Inter', 'Arial Black', sans-serif;
-    font-size: 24pt;
+    font-family: var(--font-classic);
+    font-size: 11pt;
     font-weight: 800;
     color: #124768;
     letter-spacing: -0.01em;
@@ -136,7 +137,7 @@ body {
 }
 
 .view-classic .cert-subtitle {
-    font-size: 10pt;
+    font-size: 11pt;
     font-weight: bold;
     color: #124768;
     margin-top: 3px;
@@ -144,7 +145,7 @@ body {
 
 /* Body Text Section — reduced spacing to fit long content */
 .view-classic .body-section {
-    font-size: 10.5pt;
+    font-size: 11pt;
     line-height: 1.55;
     color: #000000;
     margin-top: 0.1in;
@@ -167,18 +168,18 @@ body {
     font-weight: bold;
 }
 
-/* Bullet list */
+/* Numbered list */
 .view-classic .undertaking-list {
-    list-style: none;
-    padding-left: 0;
+    list-style: decimal;
+    padding-left: 1.3em;
     margin: 0.08in 0 0.08in 0.3in;
 }
 
 .view-classic .undertaking-list li {
+    font-size: 11pt;
     text-align: justify;
     margin-bottom: 0.04in;
-    padding-left: 1em;
-    text-indent: -1em;
+    padding-left: 0.3em;
 }
 
 /* Two-column signature section */
@@ -199,11 +200,19 @@ body {
     text-align: center;
 }
 
+.view-classic .sig-slot {
+    height: 0.75in;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
 .view-classic .sig-label {
     font-size: 11pt;
     font-weight: bold;
-    margin-bottom: 4px;
     text-align: left;
+    width: 100%;
+    margin-bottom: 30px;
 }
 
 .view-classic .signature-line {
@@ -219,31 +228,8 @@ body {
 }
 
 .view-classic .signature-title {
-    font-size: 10pt;
+    font-size: 11pt;
     color: #4b5563;
-}
-
-/* Minor/Guardian section */
-.view-classic .minor-section {
-    margin-top: 0.12in;
-    border-top: 1px dashed #9ca3af;
-    padding-top: 0.1in;
-    font-size: 10pt;
-    line-height: 1.6;
-}
-
-.view-classic .minor-section-title {
-    font-weight: bold;
-    font-size: 10.5pt;
-    margin-bottom: 6px;
-}
-
-.view-classic .minor-blank-line {
-    display: inline-block;
-    width: 2in;
-    border-bottom: 1px solid #000;
-    vertical-align: bottom;
-    margin: 0 4px;
 }
 
 /* Decorative Year Watermark (bottom right) */
@@ -343,23 +329,23 @@ body {
 
             <p class="intro-paragraph">
                 I, <span class="highlight-text">{{FULL_NAME}}</span>,
-                <span class="highlight-text">{{AGE}}</span> years of age, resident of {{ADDRESS}}
-                for <span class="highlight-text">{{YEARS_OF_RESIDENCY}}</span> years availing the benefits
+                <span class="highlight-text">{{AGE}}</span> years of age, resident of <strong>{{ADDRESS}}</strong>
+                for <span class="highlight-text">({{YEARS_OF_RESIDENCY}})</span> years availing the benefits
                 of Republic Act 11261, otherwise known as the First Time Jobseeker Act of 2019, do hereby
                 declare, agree and undertake to abide and be bound by the following:
             </p>
 
-            <ul class="undertaking-list">
-                <li>&bull;&nbsp; That this is the first time that I will actively look for a job, and therefore requesting that a Barangay Certification be issued in my favor to avail the benefits of the law;</li>
-                <li>&bull;&nbsp; That I am aware that the benefit and privilege/s under the said law be valid only for one (1) year from the date that the Barangay Certification is issued;</li>
-                <li>&bull;&nbsp; That I can avail the benefit of the law only once;</li>
-                <li>&bull;&nbsp; That I understand that my personal information shall be included in the Roster/List of First Time Jobseeker and will not be used for any unlawful purpose;</li>
-                <li>&bull;&nbsp; That I will inform and/or report to the Barangay personally, through text or other means, or through my family/relatives once I get employed;</li>
-                <li>&bull;&nbsp; That I am not a beneficiary of the Job Start Program under R.A. No. 10869 and other laws that give similar exemptions for the documents or transactions exempted under R.A. No. 11261;</li>
-                <li>&bull;&nbsp; That if issued the requested Certification, I will not use the same in any fraud, neither falsify nor help and/or assist in the fabrication of the said certification;</li>
-                <li>&bull;&nbsp; That this undertaking is made solely for the purpose of obtaining a Barangay Certification consistent with the objective of R.A. No. 11261 and not for any other purpose; and</li>
-                <li>&bull;&nbsp; That I consent to the use of my personal information pursuant to the Data Privacy Act and other applicable laws, rules, and regulations.</li>
-            </ul>
+            <ol class="undertaking-list">
+                <li>That this is the first time that I will actively look for a job, and therefore requesting that a Barangay Certification be issued in my favor to avail the benefits of the law;</li>
+                <li>That I am aware that the benefit and privilege/s under the said law be valid only for one (1) year from the date that the Barangay Certification is issued;</li>
+                <li>That I can avail the benefit of the law only once;</li>
+                <li>That I understand that my personal information shall be included in the Roster/List of First Time Jobseeker and will not be used for any unlawful purpose;</li>
+                <li>That I will inform and/or report to the Barangay personally, through text or other means, or through my family/relatives once I get employed;</li>
+                <li>That I am not a beneficiary of the Job Start Program under R.A. No. 10869 and other laws that give similar exemptions for the documents or transactions exempted under R.A. No. 11261;</li>
+                <li>That if issued the requested Certification, I will not use the same in any fraud, neither falsify nor help and/or assist in the fabrication of the said certification;</li>
+                <li>That this undertaking is made solely for the purpose of obtaining a Barangay Certification consistent with the objective of R.A. No. 11261 and not for any other purpose; and</li>
+                <li>That I consent to the use of my personal information pursuant to the Data Privacy Act and other applicable laws, rules, and regulations.</li>
+            </ol>
 
             <p class="signoff-paragraph">
                 Signed this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
@@ -375,8 +361,9 @@ body {
 
             <!-- Left: Applicant (First Time Job Seeker) -->
             <div class="sig-col-left">
-                <div class="sig-label">Signed by:</div>
-                <div style="height:0.55in;"></div>
+                <div class="sig-slot">
+                    <div class="sig-label">Signed by:</div>
+                </div>
                 <div class="signature-line"></div>
                 <div class="signature-name">{{FULL_NAME}}</div>
                 <div class="signature-title">First Time Jobseeker</div>
@@ -384,32 +371,18 @@ body {
 
             <!-- Right: Punong Barangay -->
             <div class="sig-col-right">
-                <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="Chairman Signature"
-                     style="display:block;margin:0 auto 4px;max-height:0.55in;max-width:2.4in;object-fit:contain;">
+                <div class="sig-slot">
+                    <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="Chairman Signature"
+                        style="display:block;max-height:0.55in;max-width:2.4in;object-fit:contain;">
+                </div>
                 <div class="signature-line"></div>
                 <div class="signature-name">{{CAPTAIN_NAME}}</div>
                 <div class="signature-title">Punong Barangay</div>
-            </div>
+            </div>  
 
         </div>
 
-        <!-- Minor / Under-18 Section (always printed) -->
-        <div class="minor-section">
-            <div class="minor-section-title">For applicants below 18 years of age:</div>
-            <p>
-                I, <span class="minor-blank-line"></span>, of legal age,
-                <span class="minor-blank-line"></span> of the above-named applicant, hereby give my consent
-                and affirm that all the information provided above are true and correct.
-            </p>
-            <br>
-            <p>
-                Signature of Parent/Guardian: <span class="minor-blank-line" style="width:2.5in;"></span>
-                &nbsp;&nbsp; Date: <span class="minor-blank-line" style="width:1.2in;"></span>
-            </p>
-        </div>
-
-        <!-- Bottom Corner Year Watermark -->
-        <div class="decorative-year-watermark">{{CERT_YEAR}}</div>
+    
 
     </div>
 </div>

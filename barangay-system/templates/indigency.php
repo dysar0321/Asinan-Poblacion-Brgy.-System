@@ -180,6 +180,7 @@ body {
 
 .view-classic .footer-left {
     width: 3in;
+    
 }
 
 .view-classic .footer-right {
@@ -207,9 +208,18 @@ body {
     color: #4b5563;
 }
 
+/* "Attested by:" sits above, with blank space for a signature before the line */
 .view-classic .attest-label {
     font-size: 11pt;
+    text-align: center;
     margin-bottom: 4px;
+    position: relative;
+    left: -0.8in; /* nudge just this label left — adjust as needed */
+}
+
+/* Blank space above the line reserved for an actual signature */
+.view-classic .signature-space {
+    height: 0.5in;
 }
 
 /* Decorative Year Watermark (bottom right) */
@@ -316,16 +326,16 @@ body {
 
             <p class="secondary-paragraph">
                 This certification is issued upon request of the abovementioned name for
-                {{PURPOSE}}.
+                <strong>{{PURPOSE}}</strong>.
             </p>
 
             <p class="signoff-paragraph">
-                IN WITNESS WHEREOF, I have here unto set my hand and affixed the official
-                seal of this office, and issued this presents in the Municipality of Subic,
-                Province of Zambales this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
-                day of <span class="highlight-text">{{DATE_MONTH}}</span>,
-                <span class="highlight-text">{{DATE_YEAR}}</span>.
-            </p>
+              <strong>IN WITNESS WHEREOF</strong>, I have here unto set my hand and affixed the official
+              seal of this office, and issued this presents in the Municipality of Subic,
+              Province of Zambales this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
+              day of <span class="highlight-text">{{DATE_MONTH}}</span>,
+              <span class="highlight-text">{{DATE_YEAR}}</span>.
+          </p>
 
         </div>
 
@@ -334,6 +344,7 @@ body {
             <div class="footer-left">
                 <div class="signature-block">
                     <div class="attest-label">Attested by:</div>
+                    <div class="signature-space"></div>
                     <div class="signature-line"></div>
                     <div class="signature-name">{{SECRETARY_NAME}}</div>
                     <div class="signature-title">Barangay Secretary</div>

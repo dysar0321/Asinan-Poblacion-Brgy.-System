@@ -185,16 +185,13 @@ body {
 /* Two-column signature section */
 .view-classic .signature-section {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: flex-end;
     margin-top: 0.25in;
+    gap: 0.4in;
 }
 
-.view-classic .sig-col-left {
-    width: 3.2in;
-    text-align: center;
-}
-
+.view-classic .sig-col-left,
 .view-classic .sig-col-right {
     width: 3.2in;
     text-align: center;
@@ -307,7 +304,7 @@ body {
 
             <p class="main-paragraph">
                 This is to certify that <span class="highlight-text">{{FULL_NAME}}</span>
-                a resident of {{ADDRESS}} for <span class="highlight-text">{{YEARS_OF_RESIDENCY}}</span>
+                a resident of {{ADDRESS}} for <strong>(</strong><span class="highlight-text">{{YEARS_OF_RESIDENCY}}</span><strong>)</strong>
                 years, is a qualified availee of RA 11261 or the First Time Jobseekers Assistance Act 2019.
             </p>
 
@@ -338,7 +335,7 @@ body {
             <div class="sig-col-left">
                 <div class="sig-slot">
                     <img src="{{CHAIRMAN_SIGNATURE_SRC}}" alt="Chairman Signature"
-                         style="display:block;max-height:0.6in;max-width:2.4in;object-fit:contain;">
+                        style="display:block;max-height:0.6in;max-width:2.4in;object-fit:contain;">
                 </div>
                 <div class="signature-line"></div>
                 <div class="signature-name">{{CAPTAIN_NAME}}</div>
@@ -358,7 +355,6 @@ body {
             </div>
 
         </div>
-
     </div>
 </div>
 
