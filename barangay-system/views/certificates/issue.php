@@ -110,6 +110,67 @@
                placeholder="e.g. 20">
     </div>
 
+    <!-- Deceased Certification fields -->
+    <div id="deceasedFieldsGroup" style="display:none;margin-top:12px;">
+        <div class="form-section-title">Deceased Certification Details</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">Deceased Person's Full Name <span class="required">*</span></label>
+                <input type="text" name="deceased_full_name" class="form-control" placeholder="e.g. Rev. Fr. Juan E. Pastor Jr.">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Informant Name <span class="required">*</span></label>
+                <input type="text" name="informant_name" class="form-control" placeholder="e.g. Rev. Fr. John Nathaniel Cube of Saint James Parish">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Requestor Name <span class="required">*</span></label>
+                <input type="text" name="requestor_name" class="form-control" placeholder="e.g. Mr. Ricky Lumanlan">
+            </div>
+        </div>
+    </div>
+
+    <!-- Live-In Partners fields -->
+    <div id="liveInFieldsGroup" style="display:none;margin-top:12px;">
+        <div class="form-section-title">Live-In Partner Details</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">Partner's Full Name <span class="required">*</span></label>
+                <input type="text" name="partner_full_name" class="form-control" placeholder="e.g. Ma. Jeosane T. Ignacio">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Live-In Since <span class="required">*</span></label>
+                <input type="text" name="livein_since" class="form-control" placeholder="e.g. November 2013">
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Endorsement fields -->
+    <div id="businessEndorsementGroup" style="display:none;margin-top:12px;">
+        <div class="form-section-title">Business Endorsement Details</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">Addressee Name <span class="required">*</span></label>
+                <input type="text" name="addressee_name" class="form-control" placeholder="e.g. Ms. Maria Elisa R. Mirador">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Addressee Title <span class="required">*</span></label>
+                <input type="text" name="addressee_title" class="form-control" placeholder="e.g. OIC-Business Processing and Licensing Officer">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Endorsement Purpose <span class="required">*</span></label>
+                <input type="text" name="endorsement_purpose" class="form-control" placeholder="e.g. BUSINESS CLEARANCE/ BUSINESS PERMIT for NEW BUSINESS">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Business Name <span class="required">*</span></label>
+                <input type="text" name="business_name" class="form-control" placeholder="e.g. Nympha Sari-Sari Store">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Type of Business <span class="required">*</span></label>
+                <input type="text" name="business_type" class="form-control" placeholder="e.g. Sari-Sari Store">
+            </div>
+        </div>
+    </div>
+
     <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
     <div class="form-row form-row-2">
         <div class="form-group">
@@ -146,16 +207,21 @@ const residents = <?= json_encode(array_map(function($r) {
     ];
 }, $residents)) ?>;
 
-// Show/hide Clearance-specific fields based on certificate type
-const certTypeSelect = document.querySelector('select[name="cert_type"]');
-const clearanceGroup = document.getElementById('clearanceFieldsGroup');
-const yearsOfResidencyGroup = document.getElementById('yearsOfResidencyGroup');
+// Show/hide type-specific fields based on certificate type selection
+const certTypeSelect          = document.querySelector('select[name="cert_type"]');
+const clearanceGroup          = document.getElementById('clearanceFieldsGroup');
+const yearsOfResidencyGroup   = document.getElementById('yearsOfResidencyGroup');
+const deceasedFieldsGroup     = document.getElementById('deceasedFieldsGroup');
+const liveInFieldsGroup       = document.getElementById('liveInFieldsGroup');
+const businessEndorsementGroup= document.getElementById('businessEndorsementGroup');
 
 function toggleCertFields() {
     const val = certTypeSelect.value;
-    clearanceGroup.style.display = (val === 'Clearance') ? 'block' : 'none';
-    yearsOfResidencyGroup.style.display =
-        (val === 'FirstTimeJobSeeker' || val === 'OathOfUndertaking') ? 'block' : 'none';
+    clearanceGroup.style.display           = (val === 'Clearance')                                        ? 'block' : 'none';
+    yearsOfResidencyGroup.style.display    = (val === 'FirstTimeJobSeeker' || val === 'OathOfUndertaking') ? 'block' : 'none';
+    deceasedFieldsGroup.style.display      = (val === 'CertificationDeceased')                            ? 'block' : 'none';
+    liveInFieldsGroup.style.display        = (val === 'LiveInPartners')                                   ? 'block' : 'none';
+    businessEndorsementGroup.style.display = (val === 'BusinessEndorsement')                              ? 'block' : 'none';
 }
 
 certTypeSelect.addEventListener('change', toggleCertFields);

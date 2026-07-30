@@ -19,11 +19,16 @@ class TemplateEngine
     public static function render(string $type, array $data): string
     {
         $templateMap = [
-            'Clearance'         => __DIR__ . '/../templates/clearance.php',
-            'Residency'         => __DIR__ . '/../templates/residency.php',
-            'Indigency'         => __DIR__ . '/../templates/indigency.php',
-            'FirstTimeJobSeeker' => __DIR__ . '/../templates/firsttimejobseeker.php',
-            'OathOfUndertaking'  => __DIR__ . '/../templates/oathofundertaking.php',
+            'Clearance'              => __DIR__ . '/../templates/clearance.php',
+            'Residency'              => __DIR__ . '/../templates/residency.php',
+            'Indigency'              => __DIR__ . '/../templates/indigency.php',
+            'FirstTimeJobSeeker'     => __DIR__ . '/../templates/firsttimejobseeker.php',
+            'OathOfUndertaking'      => __DIR__ . '/../templates/oathofundertaking.php',
+            'CertificationDeceased'  => __DIR__ . '/../templates/certification_deceased.php',
+            'GoodMoralCharacter'     => __DIR__ . '/../templates/good_moral_character.php',
+            'LiveInPartners'         => __DIR__ . '/../templates/live_in_partners.php',
+            'LowIncome'              => __DIR__ . '/../templates/low_income.php',
+            'BusinessEndorsement'    => __DIR__ . '/../templates/business_endorsement.php',
         ];
 
         if (!isset($templateMap[$type])) {
@@ -126,6 +131,18 @@ class TemplateEngine
             'CERT_YEAR'                 => date('Y'),
             // Default for request-specific fields — overridden by $requestFields when present
             'YEARS_OF_RESIDENCY'        => '',
+            // Deceased certification
+            'DECEASED_FULL_NAME'        => '',
+            'INFORMANT_NAME'            => '',
+            'REQUESTOR_NAME'            => '',
+            // Live-in partners
+            'PARTNER_FULL_NAME'         => '',
+            'LIVEIN_SINCE'              => '',
+            // Business endorsement
+            'ADDRESSEE_NAME'            => '',
+            'ADDRESSEE_TITLE'           => '',
+            'ENDORSEMENT_PURPOSE'       => '',
+            'BUSINESS_TYPE'             => '',
         ], $requestFields);
     }
 

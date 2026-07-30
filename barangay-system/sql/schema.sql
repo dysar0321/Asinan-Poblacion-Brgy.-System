@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS household_members (
 CREATE TABLE IF NOT EXISTS certificates (
     id INT PRIMARY KEY AUTO_INCREMENT,
     cert_number INT NOT NULL,
-    cert_type ENUM('Clearance','Residency','Indigency','FirstTimeJobSeeker','OathOfUndertaking') NOT NULL,
+    cert_type ENUM('Clearance','Residency','Indigency','FirstTimeJobSeeker','OathOfUndertaking','CertificationDeceased','GoodMoralCharacter','LiveInPartners','LowIncome','BusinessEndorsement') NOT NULL,
     resident_id INT NOT NULL,
     purpose VARCHAR(255) NOT NULL,
     extra_fields JSON DEFAULT NULL,

@@ -18,7 +18,18 @@ class CertificateController
     {
         Auth::requireAuth();
         $residents  = Resident::getAll(1000);
-        $certTypes  = ['Clearance', 'Residency', 'Indigency', 'FirstTimeJobSeeker', 'OathOfUndertaking'];
+        $certTypes  = [
+            'Clearance',
+            'Residency',
+            'Indigency',
+            'FirstTimeJobSeeker',
+            'OathOfUndertaking',
+            'CertificationDeceased',
+            'GoodMoralCharacter',
+            'LiveInPartners',
+            'LowIncome',
+            'BusinessEndorsement',
+        ];
         $preselect  = (int) ($_GET['resident_id'] ?? 0);
         require __DIR__ . '/../views/certificates/issue.php';
     }
@@ -43,7 +54,12 @@ class CertificateController
         $certType   = $_POST['cert_type'] ?? '';
         $purpose    = trim($_POST['purpose'] ?? '');
 
-        if (!$residentId || !in_array($certType, ['Clearance', 'Residency', 'Indigency', 'FirstTimeJobSeeker', 'OathOfUndertaking'], true) || !$purpose) {
+        if (!$residentId || !in_array($certType, [
+            'Clearance', 'Residency', 'Indigency',
+            'FirstTimeJobSeeker', 'OathOfUndertaking',
+            'CertificationDeceased', 'GoodMoralCharacter',
+            'LiveInPartners', 'LowIncome', 'BusinessEndorsement',
+        ], true) || !$purpose) {
             Flash::set('error', 'Please fill in all required fields.');
             header('Location: index.php?page=certificates&action=issue');
             exit;
@@ -59,15 +75,25 @@ class CertificateController
         $settings    = Settings::getAll();
         $certNumber  = Certificate::nextNumber($certType);
         $extraFields = [
-            'PURPOSE'            => $purpose,
-            'BUSINESS_NAME'      => trim($_POST['business_name']      ?? ''),
-            'REMARKS'            => trim($_POST['remarks']            ?? ''),
-            'REQUESTED_BY'       => trim($_POST['requested_by']       ?? ''),
-            'RELATIONSHIP'       => trim($_POST['relationship']       ?? ''),
-            'CTA_NUMBER'         => trim($_POST['cta_number']         ?? ''),
-            'CTA_ISSUED_AT'      => trim($_POST['cta_issued_at']      ?? ''),
-            'CTA_DATE_ISSUED'    => trim($_POST['cta_date_issued']    ?? ''),
-            'YEARS_OF_RESIDENCY' => trim($_POST['years_of_residency'] ?? ''),
+            'PURPOSE'              => $purpose,
+            'BUSINESS_NAME'        => trim($_POST['business_name']        ?? ''),
+            'REMARKS'              => trim($_POST['remarks']              ?? ''),
+            'REQUESTED_BY'         => trim($_POST['requested_by']         ?? ''),
+            'RELATIONSHIP'         => trim($_POST['relationship']         ?? ''),
+            'CTA_NUMBER'           => trim($_POST['cta_number']           ?? ''),
+            'CTA_ISSUED_AT'        => trim($_POST['cta_issued_at']        ?? ''),
+            'CTA_DATE_ISSUED'      => trim($_POST['cta_date_issued']      ?? ''),
+            'YEARS_OF_RESIDENCY'   => trim($_POST['years_of_residency']   ?? ''),
+            // New fields for 5 new certificate types
+            'DECEASED_FULL_NAME'   => trim($_POST['deceased_full_name']   ?? ''),
+            'INFORMANT_NAME'       => trim($_POST['informant_name']       ?? ''),
+            'REQUESTOR_NAME'       => trim($_POST['requestor_name']       ?? ''),
+            'PARTNER_FULL_NAME'    => trim($_POST['partner_full_name']    ?? ''),
+            'LIVEIN_SINCE'         => trim($_POST['livein_since']         ?? ''),
+            'ADDRESSEE_NAME'       => trim($_POST['addressee_name']       ?? ''),
+            'ADDRESSEE_TITLE'      => trim($_POST['addressee_title']      ?? ''),
+            'ENDORSEMENT_PURPOSE'  => trim($_POST['endorsement_purpose']  ?? ''),
+            'BUSINESS_TYPE'        => trim($_POST['business_type']        ?? ''),
         ];
 
         $data = TemplateEngine::buildData($resident, $settings, $extraFields, $certNumber, $certType);
