@@ -78,9 +78,10 @@
         </div>
     </div>
 
-    <div class="form-group">
+    <!-- Purpose: shown only for cert types that require it -->
+    <div class="form-group" id="purposeGroup">
         <label class="form-label">Purpose <span class="required">*</span></label>
-        <input type="text" name="purpose" required class="form-control"
+        <input type="text" name="purpose" id="purposeInput" class="form-control"
                placeholder="e.g. Employment, Scholarship, Medical Assistance">
     </div>
 
@@ -171,23 +172,22 @@
         </div>
     </div>
 
-    <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
-    <div class="form-row form-row-2">
-        <div class="form-group">
-            <label class="form-label">Business Name</label>
-            <input type="text" name="business_name" class="form-control">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Requested By</label>
-            <input type="text" name="requested_by" class="form-control">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Relationship</label>
-            <input type="text" name="relationship" class="form-control">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Remarks</label>
-            <input type="text" name="remarks" class="form-control">
+    <!-- Additional Fields (optional) — hidden for certificate types that have their own dedicated fields -->
+    <div id="additionalFieldsGroup">
+        <div class="form-section-title" style="margin-top:16px;">Additional Fields (optional)</div>
+        <div class="form-row form-row-2">
+            <div class="form-group">
+                <label class="form-label">Requested By</label>
+                <input type="text" name="requested_by" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Relationship</label>
+                <input type="text" name="relationship" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Remarks</label>
+                <input type="text" name="remarks" class="form-control">
+            </div>
         </div>
     </div>
 
@@ -217,6 +217,19 @@ const businessEndorsementGroup= document.getElementById('businessEndorsementGrou
 
 function toggleCertFields() {
     const val = certTypeSelect.value;
+
+    // Types that do NOT need Purpose or Additional Fields
+    const noPurposeTypes = ['CertificationDeceased', 'GoodMoralCharacter', 'LiveInPartners', 'LowIncome', 'BusinessEndorsement'];
+    const hidePurpose = noPurposeTypes.includes(val);
+
+    const purposeGroup       = document.getElementById('purposeGroup');
+    const purposeInput       = document.getElementById('purposeInput');
+    const additionalGroup    = document.getElementById('additionalFieldsGroup');
+
+    purposeGroup.style.display    = hidePurpose ? 'none' : 'block';
+    purposeInput.required         = !hidePurpose;
+    additionalGroup.style.display = hidePurpose ? 'none' : 'block';
+
     clearanceGroup.style.display           = (val === 'Clearance')                                        ? 'block' : 'none';
     yearsOfResidencyGroup.style.display    = (val === 'FirstTimeJobSeeker' || val === 'OathOfUndertaking') ? 'block' : 'none';
     deceasedFieldsGroup.style.display      = (val === 'CertificationDeceased')                            ? 'block' : 'none';

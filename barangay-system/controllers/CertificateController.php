@@ -54,12 +54,19 @@ class CertificateController
         $certType   = $_POST['cert_type'] ?? '';
         $purpose    = trim($_POST['purpose'] ?? '');
 
+        // These types do not use a Purpose field — allow empty purpose
+        $noPurposeTypes = [
+            'CertificationDeceased', 'GoodMoralCharacter',
+            'LiveInPartners', 'LowIncome', 'BusinessEndorsement',
+        ];
+        $purposeRequired = !in_array($certType, $noPurposeTypes, true);
+
         if (!$residentId || !in_array($certType, [
             'Clearance', 'Residency', 'Indigency',
             'FirstTimeJobSeeker', 'OathOfUndertaking',
             'CertificationDeceased', 'GoodMoralCharacter',
             'LiveInPartners', 'LowIncome', 'BusinessEndorsement',
-        ], true) || !$purpose) {
+        ], true) || ($purposeRequired && !$purpose)) {
             Flash::set('error', 'Please fill in all required fields.');
             header('Location: index.php?page=certificates&action=issue');
             exit;
