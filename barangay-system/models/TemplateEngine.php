@@ -19,9 +19,11 @@ class TemplateEngine
     public static function render(string $type, array $data): string
     {
         $templateMap = [
-            'Clearance' => __DIR__ . '/../templates/clearance.php',
-            'Residency' => __DIR__ . '/../templates/residency.php',
-            'Indigency' => __DIR__ . '/../templates/indigency.php',
+            'Clearance'         => __DIR__ . '/../templates/clearance.php',
+            'Residency'         => __DIR__ . '/../templates/residency.php',
+            'Indigency'         => __DIR__ . '/../templates/indigency.php',
+            'FirstTimeJobSeeker' => __DIR__ . '/../templates/firsttimejobseeker.php',
+            'OathOfUndertaking'  => __DIR__ . '/../templates/oathofundertaking.php',
         ];
 
         if (!isset($templateMap[$type])) {
@@ -122,6 +124,8 @@ class TemplateEngine
             'CERT_NUMBER'               => str_pad((string) $certNumber, 4, '0', STR_PAD_LEFT),
             'CERT_TYPE'                 => $certType,
             'CERT_YEAR'                 => date('Y'),
+            // Default for request-specific fields — overridden by $requestFields when present
+            'YEARS_OF_RESIDENCY'        => '',
         ], $requestFields);
     }
 
