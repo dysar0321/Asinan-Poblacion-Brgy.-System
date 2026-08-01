@@ -300,11 +300,13 @@ body {
     color: #4b5563;
 }
 
+
+
 /* Decorative Year Watermark (bottom right) */
 .view-classic .decorative-year-watermark {
     position: absolute;
-    bottom: 0.3in;
-    right: 0.6in;
+    bottom: -0.2in;
+    right: -0.2in;
     font-family: 'Arial Black', sans-serif;
     font-size: 36pt;
     font-weight: 900;
@@ -327,6 +329,8 @@ body {
     pointer-events: none;
     z-index: 2;
 }
+
+
 
 @media print {
     body {
@@ -378,7 +382,7 @@ body {
                 <div>Republic of the Philippines</div>
                 <div>Province of Zambales</div>
                 <div>Municipality of Subic</div>
-                <div class="highlight-brgy">BARANGAY ASINAN POBLACION</div>
+                <div class="highlight-brgy">{{BARANGAY}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
             <div class="header-logo-right">

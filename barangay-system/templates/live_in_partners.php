@@ -23,7 +23,7 @@ body { font-family: var(--font); }
     position: absolute; top: 50%; left: 50%;
     transform: translate(-50%,-50%);
     width: 5.36in; height: 5.15in;
-    pointer-events: none; z-index: 1; opacity: 0.08;
+    pointer-events: none; z-index: 1; opacity: 0.2;
 }
 .watermark-img { width: 100%; height: 100%; object-fit: contain; filter: brightness(1.7) contrast(0.3); }
 .content-canvas { position: relative; width: 100%; height: 100%; z-index: 3; display: flex; flex-direction: column; }
@@ -68,7 +68,7 @@ body { font-family: var(--font); }
                 <div>Republic of the Philippines</div>
                 <div>Province of Zambales</div>
                 <div>Municipality of Subic</div>
-                <div>BARANGAY ASINAN POBLACION</div>
+                <div>{{BARANGAY}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
             <div class="header-logo-right"><img src="{{BAGONG_PILIPINAS_LOGO_SRC}}" alt="Bagong Pilipinas"></div>
@@ -97,7 +97,7 @@ body { font-family: var(--font); }
             </p>
 
             <p class="para">
-                Issued this {{DATE_DAY}}{{DATE_SUFFIX}} day of {{DATE_MONTH}}, {{DATE_YEAR}}
+                Issued this <strong>{{DATE_DAY}}{{DATE_SUFFIX}}</strong> day of <strong>{{DATE_MONTH}}, {{DATE_YEAR}}</strong>
                 at Barangay Asinan Poblacion, Subic Zambales.
             </p>
         </div>

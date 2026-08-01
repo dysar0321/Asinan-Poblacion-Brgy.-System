@@ -56,15 +56,15 @@
   - **Property 4: Resident creation is a round-trip**
   - **Validates: Requirements 3.1, 3.5**
 
-- [ ] 4.5 Write property test for resident update (Property 5)
+- [x] 4.5 Write property test for resident update (Property 5)
   - **Property 5: Resident update reflects new values**
   - **Validates: Requirements 3.2**
 
-- [ ] 4.6 Write property test for resident deletion (Property 6)
+- [x] 4.6 Write property test for resident deletion (Property 6)
   - **Property 6: Resident deletion removes all traces**
   - **Validates: Requirements 3.3**
 
-- [ ] 4.7 Write property test for resident search (Property 7)
+- [x] 4.7 Write property test for resident search (Property 7)
   - **Property 7: Resident search returns all and only matching records**
   - **Validates: Requirements 3.4**
 
@@ -81,7 +81,7 @@
   - Write views: `views/households/list.php`, `create.php`, `view.php`
   - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-- [ ] 6.3 Write property test for household round-trip (Property 9)
+- [x] 6.3 Write property test for household round-trip (Property 9)
   - **Property 9: Household creation and membership are round-trips**
   - **Validates: Requirements 4.1, 4.2**
 
@@ -92,7 +92,7 @@
   - Write `views/dashboard/index.php` displaying all stats and recent issuances
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 7.2 Write property test for dashboard count accuracy (Property 3)
+- [x] 7.2 Write property test for dashboard count accuracy (Property 3)
   - **Property 3: Dashboard counts match the actual data**
   - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
 
@@ -102,7 +102,7 @@
   - Write `templates/clearance.php`, `templates/residency.php`, `templates/indigency.php` as hardcoded HTML layouts with placeholder tokens
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
-- [ ] 8.2 Write property test for template placeholder replacement (Property 12)
+- [x] 8.2 Write property test for template placeholder replacement (Property 12)
   - **Property 12: Template placeholder replacement is complete**
   - **Validates: Requirements 11.2, 11.3**
 
@@ -112,7 +112,7 @@
   - Add `extra_fields` JSON column handling for request-specific fields
   - _Requirements: 5.1, 5.2, 5.3, 5.6_
 
-- [ ] 8.4 Write property test for certificate number sequence (Property 10)
+- [x] 8.4 Write property test for certificate number sequence (Property 10)
   - **Property 10: Certificate number sequence is strictly increasing per type per year**
   - **Validates: Requirements 5.2**
 
@@ -120,7 +120,7 @@
   - Write `models/DocumentArchive.php` with `save($certificateId, $finalHtml)`, `findByCertificate($certificateId)`, `findByResident($residentId)`
   - _Requirements: 12.1, 12.2, 12.3_
 
-- [ ] 8.6 Write property test for document archive round-trip (Property 14)
+- [x] 8.6 Write property test for document archive round-trip (Property 14)
   - **Property 14: Document archive preserves final content**
   - **Validates: Requirements 12.1, 12.3**
 
@@ -132,11 +132,11 @@
   - Write `views/certificates/issue.php` (step 1 form), `views/certificates/editor.php` (step 2 with Quill.js), `views/certificates/print.php` (step 3 print layout with `window.print()`)
   - _Requirements: 5.1, 5.3, 5.4, 5.5, 5.6, 11.5_
 
-- [ ] 8.8 Write property test for certificate issuance round-trip (Property 11)
+- [x] 8.8 Write property test for certificate issuance round-trip (Property 11)
   - **Property 11: Issued certificate data is a round-trip**
   - **Validates: Requirements 5.1, 5.3**
 
-- [ ] 8.9 Write property test for editor not modifying master template (Property 13)
+- [x] 8.9 Write property test for editor not modifying master template (Property 13)
   - **Property 13: Editor edits apply only to the working document**
   - **Validates: Requirements 5.4, 11.5**
 
@@ -148,11 +148,11 @@
   - Reissue action generates a new working document from the current master template with a new cert number
   - _Requirements: 6.1, 6.2, 6.3, 12.3, 12.4_
 
-- [ ] 9.2 Write property test for certificate records search (Property 16)
+- [x] 9.2 Write property test for certificate records search (Property 16)
   - **Property 16: Certificate records search returns all and only matching records**
   - **Validates: Requirements 6.1, 6.2, 6.3**
 
-- [ ] 9.3 Write property test for reissue independence (Property 15)
+- [x] 9.3 Write property test for reissue independence (Property 15)
   - **Property 15: Reissue creates a new independent record**
   - **Validates: Requirements 12.4**
 
@@ -170,11 +170,11 @@
   - Write `views/reports/index.php` (report type selector) and `views/reports/print.php` (print layout with barangay header and `window.print()`)
   - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 11.2 Write property test for report filter correctness (Property 17)
+- [x] 11.2 Write property test for report filter correctness (Property 17)
   - **Property 17: Report content matches the selected filter**
   - **Validates: Requirements 7.1, 7.2**
 
-- [ ] 12. Barangay Settings module
+- [x] 12. Barangay Settings module
 - [x] 12.1 Implement Settings model and controller
   - Write `models/Settings.php` with `get($key)`, `set($key, $value)`, `getAll()`
   - Write `controllers/SettingsController.php` handling settings form GET/POST and image uploads (logo, official seal, chairman signature)
@@ -182,37 +182,37 @@
   - Write `views/settings/index.php`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 12.2 Write property test for settings persistence and application (Property 20)
+- [x] 12.2 Write property test for settings persistence and application (Property 20)
   - **Property 20: Settings persistence and application**
   - **Validates: Requirements 9.1, 9.2, 9.3**
 
-- [ ] 13. Integrate settings into certificates and reports
+- [x] 13. Integrate settings into certificates and reports
   - Update all certificate master templates and report print view to call `Settings::getAll()` and render barangay name, logo, captain, secretary, official seal, and chairman signature in the header/signature block
   - _Requirements: 9.2, 7.2_
 
-- [ ] 14. Backup and Restore module
-- [ ] 14.1 Implement Backup model and controller
+- [x] 14. Backup and Restore module
+- [x] 14.1 Implement Backup model and controller
   - Write `models/Backup.php` with `export()` (generates SQL dump via PDO table-by-table read) and `restore($sqlContent)` (executes within a transaction, rolls back on error)
   - Write `controllers/BackupController.php` handling backup download and restore upload
   - Write `views/backup/index.php` with backup download button and restore file upload form
   - _Requirements: 8.1, 8.2, 8.3_
 
-- [ ] 14.2 Write property test for backup/restore round-trip (Property 18)
+- [x] 14.2 Write property test for backup/restore round-trip (Property 18)
   - **Property 18: Backup and restore is a round-trip**
   - **Validates: Requirements 8.1, 8.2**
 
-- [ ] 14.3 Write property test for invalid restore rejection (Property 19)
+- [x] 14.3 Write property test for invalid restore rejection (Property 19)
   - **Property 19: Invalid restore file leaves the database unchanged**
   - **Validates: Requirements 8.3**
 
-- [ ] 15. Access control enforcement
-- [ ] 15.1 Verify session guard on all routes
+- [x] 15. Access control enforcement
+- [x] 15.1 Verify session guard on all routes
   - Confirm `requireAuth()` is called at the top of every controller
   - Add a route map listing all protected URLs and confirm each one redirects to login when accessed without a session
   - _Requirements: 10.1, 10.3_
 
-- [ ] 15.2 Write property test for unauthenticated access blocking (Property 21)
+- [x] 15.2 Write property test for unauthenticated access blocking (Property 21)
   - **Property 21: Unauthenticated access is blocked for all protected routes**
   - **Validates: Requirements 10.1, 10.3**
 
-- [ ] 16. Final Checkpoint — Ensure all tests pass, ask the user if questions arise.
+- [x] 16. Final Checkpoint — Ensure all tests pass, ask the user if questions arise.

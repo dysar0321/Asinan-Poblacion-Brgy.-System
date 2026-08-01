@@ -23,7 +23,7 @@ body { font-family: var(--font); }
     position: absolute; top: 50%; left: 50%;
     transform: translate(-50%,-50%);
     width: 5.36in; height: 5.15in;
-    pointer-events: none; z-index: 1; opacity: 0.08;
+    pointer-events: none; z-index: 1; opacity: 0.2;
 }
 .watermark-img { width: 100%; height: 100%; object-fit: contain; filter: brightness(1.7) contrast(0.3); }
 .content-canvas { position: relative; width: 100%; height: 100%; z-index: 3; display: flex; flex-direction: column; }
@@ -46,10 +46,34 @@ body { font-family: var(--font); }
 .para { text-align: justify; margin-bottom: 0.15in; font-size: 11pt; }
 
 /* Business info table */
-.biz-table { width: 100%; border-collapse: collapse; margin: 0.15in 0; font-size: 11pt; }
-.biz-table td { padding: 3px 8px 3px 0; vertical-align: top; }
-.biz-table td:first-child { font-weight: bold; white-space: nowrap; width: 1.8in; }
+.biz-table {
+    width: 100%;
+    margin: 0.15in 0 0.15in 0.5in;
+    font-size: 11pt;
+    border-collapse: collapse;
+    border: none !important;
+}
 
+.biz-table tr:hover,
+.biz-table td:hover {
+    background-color: transparent !important;
+}
+
+.biz-table tr {
+    border: none !important;
+}
+
+.biz-table td {
+    padding: 3px 20px 3px 0;
+    vertical-align: top;
+    border: none !important;
+}
+
+.biz-table td:first-child {
+    font-weight: bold;
+    white-space: nowrap;
+    width: 1.8in;
+}
 .closing-block { margin-top: 0.25in; font-size: 11pt; }
 
 .signature-section { margin-top: 0.3in; }
@@ -80,7 +104,7 @@ body { font-family: var(--font); }
                 <div>Republic of the Philippines</div>
                 <div>Province of Zambales</div>
                 <div>Municipality of Subic</div>
-                <div>BARANGAY ASINAN POBLACION</div>
+                <div>{{BARANGAY}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
             <div class="header-logo-right"><img src="{{BAGONG_PILIPINAS_LOGO_SRC}}" alt="Bagong Pilipinas"></div>
@@ -103,26 +127,26 @@ body { font-family: var(--font); }
             <p class="para">
                 Respectfully endorsing to your good office an applicant for
                 <strong>{{ENDORSEMENT_PURPOSE}}</strong>, who has complied with the requirements
-                prescribed by this office, which will operate at Barangay Asinan Poblacion with
+                prescribed by this office, which will operate at <strong>Barangay Asinan Poblacion</strong> with
                 the following information:
             </p>
 
             <table class="biz-table">
                 <tr>
-                    <td>Business Name:</td>
-                    <td>{{BUSINESS_NAME}}</td>
+                    <td><strong>Business Name:</strong></td>
+                    <td><strong>{{BUSINESS_NAME}}</strong></td>
                 </tr>
                 <tr>
-                    <td>Owner/CEO:</td>
-                    <td>{{FULL_NAME}}</td>
+                    <td><strong>Owner/CEO:</strong></td>
+                    <td><strong>{{FULL_NAME}}</strong></td>
                 </tr>
                 <tr>
-                    <td>Address:</td>
-                    <td>{{ADDRESS}}</td>
+                    <td><strong>Address:</strong></td>
+                    <td><strong>{{ADDRESS}}</strong></td>
                 </tr>
                 <tr>
-                    <td>Type of Business:</td>
-                    <td>{{BUSINESS_TYPE}}</td>
+                    <td><strong>Type of Business:</strong></td>
+                    <td><strong>{{BUSINESS_TYPE}}</strong></td>
                 </tr>
             </table>
 

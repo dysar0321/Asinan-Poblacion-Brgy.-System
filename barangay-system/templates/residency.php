@@ -305,7 +305,7 @@ body {
                 <div>Republic of the Philippines</div>
                 <div>Province of Zambales</div>
                 <div>Municipality of Subic</div>
-                <div class="highlight-brgy">BARANGAY ASINAN POBLACION</div>
+                <div class="highlight-brgy">{{BARANGAY}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
 
@@ -335,7 +335,7 @@ body {
 
             <p class="secondary-paragraph">
                 This certification is issued upon request of the abovementioned name for
-                {{PURPOSE}}.
+                <strong>{{PURPOSE}}</strong>.
             </p>
 
             <p class="signoff-paragraph">

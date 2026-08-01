@@ -44,23 +44,26 @@ class Backup
         $db = Database::connect();
         $db->exec("SET FOREIGN_KEY_CHECKS=0");
 
-        // Split by semicolon, skip empty
+        // Split by semicolon, skip empty lines and comment-only lines
         $statements = array_filter(
             array_map('trim', explode(';', $sqlContent)),
             fn($s) => $s !== '' && !str_starts_with($s, '--')
         );
 
-        $db->beginTransaction();
+        // MySQL does not support transactional DDL: DROP TABLE and CREATE TABLE
+        // cause an implicit commit, which means wrapping them in a BEGIN/COMMIT
+        // block has no rollback guarantee for DDL. We execute statements directly
+        // and rely on SET FOREIGN_KEY_CHECKS=0 / SET FOREIGN_KEY_CHECKS=1 to
+        // handle ordering. On error we throw so the caller can inform the user.
         try {
             foreach ($statements as $stmt) {
                 $db->exec($stmt);
             }
-            $db->commit();
         } catch (\Throwable $e) {
-            $db->rollBack();
-            throw $e;
-        } finally {
             $db->exec("SET FOREIGN_KEY_CHECKS=1");
+            throw $e;
         }
+
+        $db->exec("SET FOREIGN_KEY_CHECKS=1");
     }
 }
