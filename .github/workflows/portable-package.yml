@@ -1,0 +1,102 @@
+name: Portable package
+
+# Builds the copy-and-run Windows package, starts it on a clean Windows runner,
+# logs in, and uploads BarangaySystem-portable.zip as a downloadable artifact.
+# Pushing a tag like v1.0 also attaches the zip to a GitHub Release.
+
+on:
+  pull_request:
+    paths: ['barangay-system/**', 'installer/**', '.github/workflows/portable-package.yml']
+  push:
+    branches: [main]
+    paths: ['barangay-system/**', 'installer/**', '.github/workflows/portable-package.yml']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        shell: powershell
+        run: .\installer\build-portable.ps1
+
+      - name: Start it from a path with spaces
+        shell: powershell
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'Test Folder'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item dist\BarangaySystem $dest -Recurse
+          & "$dest\BarangaySystem\system\launcher.ps1" -Action start -NoBrowser -NoShortcut
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "PKG=$dest\BarangaySystem" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Smoke test (login, dashboard, blocked files)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'http://localhost:8080'
+          $s = $null
+          $login = Invoke-WebRequest "$base/index.php?page=auth&action=loginForm" -UseBasicParsing -SessionVariable s
+          $token = [regex]::Match($login.Content, 'name="csrf_token"\s+value="([^"]+)"').Groups[1].Value
+          if (-not $token) { $token = [regex]::Match($login.Content, 'value="([0-9a-f]{64})"').Groups[1].Value }
+          if (-not $token) { throw 'No CSRF token on the login page' }
+          $r = Invoke-WebRequest "$base/index.php?page=auth&action=login" -Method Post -WebSession $s -UseBasicParsing `
+                 -Body @{ csrf_token = $token; username = 'admin'; password = 'admin123' }
+          if ($r.Content -notmatch 'Dashboard') { throw 'Login did not reach the dashboard' }
+          foreach ($p in 'residents', 'households', 'certificates', 'reports', 'settings', 'backup') {
+            $pg = Invoke-WebRequest "$base/index.php?page=$p&action=index" -WebSession $s -UseBasicParsing
+            if ($pg.StatusCode -ne 200) { throw "$p returned $($pg.StatusCode)" }
+            Write-Host "OK  $p"
+          }
+          $bk = Invoke-WebRequest "$base/index.php?page=backup&action=download" -WebSession $s -UseBasicParsing
+          $bytes = if ($bk.Content -is [byte[]]) { $bk.Content } else { [Text.Encoding]::UTF8.GetBytes($bk.Content) }
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\app-backup.sql", $bytes)
+          if ([Text.Encoding]::UTF8.GetString($bytes) -notmatch 'CREATE TABLE') { throw 'Backup download is empty' }
+          Write-Host 'OK  backup download'
+          foreach ($p in '/sql/schema.sql', '/config/database.php', '/config/local.php', '/views/auth/login.php') {
+            try { Invoke-WebRequest "$base$p" -UseBasicParsing | Out-Null; throw "$p should be blocked" }
+            catch { if ($_.Exception.Response.StatusCode.value__ -ne 404) { throw } }
+            Write-Host "OK  blocked $p"
+          }
+
+      - name: Restart and import a backup
+        shell: powershell
+        run: |
+          & "$env:PKG\system\launcher.ps1" -Action stop
+          & "$env:PKG\system\launcher.ps1" -Action start -NoBrowser -NoShortcut
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:PKG\system\launcher.ps1" -Action import -File barangay-system\sql\seed_mock.sql -Yes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:PKG\system\launcher.ps1" -Action import -File "$env:RUNNER_TEMP\app-backup.sql" -Yes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:PKG\system\launcher.ps1" -Action stop
+
+      - name: Logs
+        if: always()
+        shell: powershell
+        run: |
+          Get-ChildItem "$env:PKG\data\logs" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 40
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BarangaySystem-portable
+          path: dist/BarangaySystem-portable.zip
+          compression-level: 0
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Portable Windows package. Download BarangaySystem-portable.zip, unzip, double-click START.bat."
+          gh release upload "$GITHUB_REF_NAME" dist/BarangaySystem-portable.zip --clobber

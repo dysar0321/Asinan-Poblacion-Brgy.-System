@@ -1,0 +1,51 @@
+BARANGAY RESIDENT INFORMATION SYSTEM - PORTABLE VERSION
+=======================================================
+
+Nothing to install. Everything the system needs (web server and database)
+is inside this folder.
+
+FIRST TIME ON A NEW PC
+  1. Copy the whole BarangaySystem folder to the PC, for example to
+     C:\BarangaySystem  (a short path without special characters is best).
+  2. Double-click START.bat.
+     - The first start takes about a minute while it creates the database.
+     - If Windows asks to install "Microsoft Visual C++", click Yes.
+     - If Windows Firewall asks about php.exe or mariadbd.exe, click Allow.
+  3. The browser opens http://localhost:8080/
+     Log in with  admin / admin123  and CHANGE THE PASSWORD right away.
+  4. A "Barangay System" shortcut is put on the desktop for next time.
+
+EVERY DAY
+  - Start:  double-click the desktop shortcut (or START.bat).
+  - Stop:   double-click STOP.bat before shutting down the PC.
+
+WHERE THE DATA IS
+  - data\        all records (the database). Do not delete this folder.
+  - app\assets\uploads\   photos, logo, seal and signatures.
+
+BACKUPS
+  - Use Backup in the system menu to download a .sql file regularly, and keep
+    a copy on a USB drive.
+  - Or run STOP.bat and copy the whole BarangaySystem folder somewhere safe.
+
+MOVING TO ANOTHER PC
+  Run STOP.bat, then copy the whole BarangaySystem folder to the new PC and
+  run START.bat there. All records come along.
+
+BRINGING OVER DATA FROM THE OLD XAMPP / MAMP INSTALL
+  1. On the old install, open the system, go to Backup and download a backup.
+     (phpMyAdmin > barangay_db > Export > SQL also works.)
+  2. Here, start the system once with START.bat.
+  3. Drag the .sql file onto IMPORT-BACKUP.bat and type YES.
+     A safety copy of the current data is saved to data\backups first.
+  4. Copy the old barangay-system\assets\uploads files into
+     app\assets\uploads here.
+
+SETTINGS
+  Open settings.ini with Notepad to change the port, or to let other PCs in
+  the office use the system over the network (ALLOW_LAN=yes).
+
+PROBLEMS
+  - "Port ... is already used": another program (often XAMPP) is using it.
+    Stop that program or change the port in settings.ini.
+  - Logs are in data\logs\.
