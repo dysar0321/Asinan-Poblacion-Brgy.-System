@@ -1,36 +1,34 @@
-<?php $pageTitle = 'Add Household — Barangay System'; $assetBase = ''; ?>
+<?php $pageTitle = 'Add Household — Barangay System'; ?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="index.php?page=households&amp;action=index">Households</a><span>/</span> Create
+</nav>
+<h1 class="page-title mb-4">Create Household</h1>
+
 <?php require __DIR__ . '/../layout/flash.php'; ?>
 
-<div class="breadcrumb">
-    <a href="index.php?page=households&action=index">Households</a><span>/</span> Create
-</div>
-<div class="page-title mb-4">Create Household</div>
-
-<form method="POST" action="index.php?page=households&action=store"
-      class="card" style="max-width:500px;">
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars(Auth::generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<form method="POST" action="index.php?page=households&amp;action=store" class="card card-narrow">
+    <?= csrf_field() ?>
     <div class="form-group">
-        <label class="form-label">Household Head <span class="required">*</span></label>
-        <select name="household_head_id" required class="form-control">
-            <option value="">— Select a resident —</option>
-            <?php foreach ($residents as $r): ?>
-                <option value="<?= (int) $r['id'] ?>">
-                    <?= htmlspecialchars($r['last_name'] . ', ' . $r['first_name'], ENT_QUOTES, 'UTF-8') ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
+        <label class="form-label" for="headPicker_input">Household Head <span class="required">*</span></label>
+        <?php
+        $pickerName = 'household_head_id'; $pickerId = 'headPicker'; $pickerSelected = $head;
+        $pickerFill = '#hhAddress'; $pickerError = $errors['household_head_id'] ?? '';
+        require __DIR__ . '/../layout/resident_picker.php';
+        ?>
     </div>
     <div class="form-group">
-        <label class="form-label">Address <span class="required">*</span></label>
-        <input type="text" name="address" required class="form-control"
-               placeholder="Full household address">
+        <label class="form-label" for="hhAddress">Address <span class="required">*</span></label>
+        <input type="text" id="hhAddress" name="address" required maxlength="255"
+               class="form-control<?= error_class($errors, 'address') ?>"
+               value="<?= e($old['address'] ?? ($head['address'] ?? '')) ?>" placeholder="Filled in from the head's address">
+        <?= field_error($errors, 'address') ?>
     </div>
-    <div class="d-flex gap-2" style="gap:10px;margin-top:8px;">
+    <div class="form-actions">
         <button type="submit" class="btn btn-primary">Create Household</button>
-        <a href="index.php?page=households&action=index" class="btn btn-secondary">Cancel</a>
+        <a href="index.php?page=households&amp;action=index" class="btn btn-secondary">Cancel</a>
     </div>
 </form>
 

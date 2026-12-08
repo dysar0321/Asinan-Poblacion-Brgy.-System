@@ -1,61 +1,63 @@
-<?php $pageTitle = 'Household — Barangay System'; $assetBase = ''; ?>
+<?php $pageTitle = 'Household — Barangay System'; ?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
-<?php require __DIR__ . '/../layout/flash.php'; ?>
+<?php $headId = (int) $household['household_head_id']; ?>
 
-<div class="breadcrumb">
-    <a href="index.php?page=households&action=index">Households</a>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="index.php?page=households&amp;action=index">Households</a>
     <span>/</span> Household #<?= (int) $household['id'] ?>
-</div>
+</nav>
 
 <div class="page-header">
     <div>
-        <div class="page-title">Household #<?= (int) $household['id'] ?></div>
-        <div class="page-sub"><?= htmlspecialchars($household['address'], ENT_QUOTES, 'UTF-8') ?></div>
+        <h1 class="page-title">Household #<?= (int) $household['id'] ?></h1>
+        <div class="page-sub"><?= e($household['address']) ?></div>
     </div>
+    <a href="index.php?page=households&amp;action=edit&amp;id=<?= (int) $household['id'] ?>" class="btn btn-secondary">Edit / Delete</a>
 </div>
 
-<div style="display:grid;grid-template-columns:200px 1fr;gap:20px;">
+<?php require __DIR__ . '/../layout/flash.php'; ?>
 
+<div class="split-grid">
     <div class="card">
         <div class="form-section-title">Household Head</div>
-        <a href="index.php?page=residents&action=view&id=<?= (int) $household['household_head_id'] ?>">
-            <?= htmlspecialchars($household['last_name'] . ', ' . $household['first_name'], ENT_QUOTES, 'UTF-8') ?>
+        <a href="index.php?page=residents&amp;action=view&amp;id=<?= $headId ?>" class="row-title">
+            <?= e($household['last_name'] . ', ' . $household['first_name']) ?>
         </a>
-        <div class="text-muted text-sm mt-2">
-            Total Members: <strong><?= count($members) ?></strong>
-        </div>
+        <div class="text-muted text-sm mt-2">Total members: <strong><?= count($members) ?></strong></div>
+        <div class="text-muted text-sm mt-1">Created <?= e(format_date($household['created_at'])) ?></div>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="stack">
         <div class="table-wrap">
             <div class="card-header">Members</div>
-            <table>
-                <thead><tr><th>Name</th><th>Age / Sex</th><th>Role</th><th>Action</th></tr></thead>
+            <table class="table-stack">
+                <thead><tr><th>Name</th><th>Age / Sex</th><th>Role</th><th><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                     <?php if (empty($members)): ?>
                         <tr class="empty-row"><td colspan="4">No members yet.</td></tr>
                     <?php else: ?>
-                        <?php foreach ($members as $m): ?>
+                        <?php foreach ($members as $m): $isHead = (int) $m['id'] === $headId; ?>
                             <tr>
-                                <td>
-                                    <a href="index.php?page=residents&action=view&id=<?= (int) $m['id'] ?>">
-                                        <?= htmlspecialchars($m['last_name'] . ', ' . $m['first_name'], ENT_QUOTES, 'UTF-8') ?>
-                                    </a>
+                                <td data-label="Name">
+                                    <a href="index.php?page=residents&amp;action=view&amp;id=<?= (int) $m['id'] ?>"><?= e(name_last_first($m)) ?></a>
+                                    <?php if (($m['status'] ?? 'Active') !== 'Active'): ?><span class="badge badge-gray"><?= e($m['status']) ?></span><?php endif; ?>
                                 </td>
-                                <td><?= Resident::calculateAge($m['birthdate']) ?> / <?= htmlspecialchars($m['sex'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td>
-                                    <?php if ((int)$m['id'] === (int)$household['household_head_id']): ?>
-                                        <span class="badge badge-blue">Head</span>
-                                    <?php else: ?>
-                                        <span class="text-muted text-sm">Member</span>
-                                    <?php endif; ?>
+                                <td data-label="Age / Sex"><?= Resident::calculateAge($m['birthdate']) ?> / <?= e($m['sex']) ?></td>
+                                <td data-label="Role">
+                                    <?= $isHead ? '<span class="badge badge-blue">Head</span>' : '<span class="text-muted text-sm">Member</span>' ?>
                                 </td>
-                                <td>
-                                    <?php if ((int)$m['id'] !== (int)$household['household_head_id']): ?>
-                                        <form method="POST" action="index.php?page=households&action=removeMember"
-                                              onsubmit="return confirm('Remove this member?')" style="display:inline;">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                                <td class="td-actions">
+                                    <?php if (!$isHead): ?>
+                                        <form method="POST" action="index.php?page=households&amp;action=changeHead" class="inline">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="household_id" value="<?= (int) $household['id'] ?>">
+                                            <input type="hidden" name="resident_id" value="<?= (int) $m['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-secondary">Make Head</button>
+                                        </form>
+                                        <form method="POST" action="index.php?page=households&amp;action=removeMember"
+                                              onsubmit="return confirm('Remove this member from the household?')" class="inline">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="household_id" value="<?= (int) $household['id'] ?>">
                                             <input type="hidden" name="resident_id" value="<?= (int) $m['id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-danger">Remove</button>
@@ -70,25 +72,16 @@
         </div>
 
         <div class="card">
-            <div class="form-section-title" style="margin-bottom:12px;">Add Member</div>
-            <form method="POST" action="index.php?page=households&action=addMember"
-                  class="d-flex gap-2" style="gap:8px;">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+            <div class="form-section-title">Add Member</div>
+            <form method="POST" action="index.php?page=households&amp;action=addMember" class="picker-form">
+                <?= csrf_field() ?>
                 <input type="hidden" name="household_id" value="<?= (int) $household['id'] ?>">
-                <select name="resident_id" required class="form-control">
-                    <option value="">— Select a resident —</option>
-                    <?php
-                    $memberIds = array_column($members, 'id');
-                    foreach ($residents as $r):
-                        if (in_array($r['id'], $memberIds)) continue;
-                    ?>
-                        <option value="<?= (int) $r['id'] ?>">
-                            <?= htmlspecialchars($r['last_name'] . ', ' . $r['first_name'], ENT_QUOTES, 'UTF-8') ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <label class="sr-only" for="memberPicker_input">Resident to add</label>
+                <?php $pickerName = 'resident_id'; $pickerId = 'memberPicker'; $pickerSelected = null; $pickerFill = ''; $pickerError = '';
+                      require __DIR__ . '/../layout/resident_picker.php'; ?>
                 <button type="submit" class="btn btn-primary">Add</button>
             </form>
+            <div class="form-hint mt-2">A resident can belong to one household. Someone who moved must be removed from their old household first.</div>
         </div>
     </div>
 </div>

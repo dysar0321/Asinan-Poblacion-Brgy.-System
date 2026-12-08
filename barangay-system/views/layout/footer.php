@@ -1,9 +1,10 @@
-</div><!-- /main-content -->
+</main><!-- /main-content -->
 </div><!-- /layout -->
 
 <footer>
-    Barangay Asinan Poblacion Resident Information System &copy; <?= date('Y') ?>
+    <?= e(Settings::get('barangay_name') ?: 'Barangay') ?> Resident Information System &copy; <?= date('Y') ?>
 </footer>
 
+<script src="assets/js/app.js"></script>
 </body>
 </html>

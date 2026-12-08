@@ -5,73 +5,82 @@ declare(strict_types=1);
 require_once __DIR__ . '/../models/Auth.php';
 require_once __DIR__ . '/../models/Settings.php';
 require_once __DIR__ . '/../models/Flash.php';
+require_once __DIR__ . '/../models/ActivityLog.php';
 
 class SettingsController
 {
+    public const TEXT_FIELDS = [
+        'barangay_name'   => ['label' => 'Barangay Name', 'max' => 100],
+        'municipality'    => ['label' => 'Municipality / City', 'max' => 100],
+        'province'        => ['label' => 'Province', 'max' => 100],
+        'captain_name'    => ['label' => 'Punong Barangay (Captain) Name', 'max' => 100],
+        'secretary_name'  => ['label' => 'Barangay Secretary Name', 'max' => 100],
+        'backup_copy_dir' => ['label' => 'Extra backup folder', 'max' => 255],
+    ];
+
+    public const IMAGE_FIELDS = [
+        'barangay_logo'         => ['key' => 'barangay_logo_path',         'label' => 'Barangay Logo (left side of the header)'],
+        'bagong_pilipinas_logo' => ['key' => 'bagong_pilipinas_logo_path', 'label' => 'Bagong Pilipinas Logo (right side of the header)'],
+        'official_seal'         => ['key' => 'official_seal_path',         'label' => 'Official Seal (faint watermark behind the text)'],
+        'chairman_signature'    => ['key' => 'chairman_signature_path',    'label' => 'Punong Barangay Signature (PNG with a clear background works best)'],
+    ];
+
     public function index(): void
     {
-        Auth::requireAuth();
         $settings = Settings::getAll();
         require __DIR__ . '/../views/settings/index.php';
     }
 
     public function save(): void
     {
-        Auth::requireAuth();
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: index.php?page=settings&action=index');
-            exit;
-        }
-        if (!Auth::validateCsrfToken($_POST['csrf_token'] ?? '')) {
-            Flash::set('error', 'Invalid request.');
-            header('Location: index.php?page=settings&action=index');
-            exit;
+        require_post('page=settings&action=index');
+
+        $before = Settings::getAll();
+        $errors = [];
+        foreach (self::TEXT_FIELDS as $field => $meta) {
+            $value = trim((string) ($_POST[$field] ?? ''));
+            if (mb_strlen($value) > $meta['max']) {
+                $errors[] = $meta['label'] . ' is too long.';
+                continue;
+            }
+            if ($field === 'barangay_name' && $value === '') {
+                $errors[] = 'Barangay name cannot be empty.';
+                continue;
+            }
+            Settings::set($field, $value);
         }
 
-        $textFields = ['barangay_name', 'captain_name', 'secretary_name'];
-        foreach ($textFields as $field) {
-            Settings::set($field, trim($_POST[$field] ?? ''));
-        }
-
-        $imageFields = [
-            'barangay_logo'           => 'barangay_logo_path',
-            'official_seal'           => 'official_seal_path',
-            'chairman_signature'      => 'chairman_signature_path',
-            'bagong_pilipinas_logo'   => 'bagong_pilipinas_logo_path',
-        ];
-
-        $uploadError = false;
-        foreach ($imageFields as $inputName => $settingKey) {
-            if (!empty($_FILES[$inputName]['tmp_name']) && $_FILES[$inputName]['error'] === UPLOAD_ERR_OK) {
-                $path = $this->handleImageUpload($_FILES[$inputName]);
-                if ($path) {
-                    Settings::set($settingKey, $path);
-                } else {
-                    $uploadError = true;
-                }
+        $changed = [];
+        foreach (self::IMAGE_FIELDS as $input => $meta) {
+            if (!empty($_POST['remove_' . $input])) {
+                Settings::set($meta['key'], '');
+                $changed[] = $meta['key'] . ' removed';
+                continue;
+            }
+            $path = Upload::image($_FILES[$input] ?? null, $meta['label']);
+            if ($path === false) {
+                $errors[] = Upload::$lastError;
+            } elseif (is_string($path)) {
+                Settings::set($meta['key'], $path);
+                $changed[] = $meta['key'];
             }
         }
+        // Replaced images stay on disk: certificates issued earlier still show them.
 
-        if (!$uploadError) {
-            Flash::set('success', 'Settings saved successfully.');
+        foreach (array_keys(self::TEXT_FIELDS) as $f) {
+            if ((string) ($before[$f] ?? '') !== trim((string) ($_POST[$f] ?? ''))) {
+                $changed[] = $f;
+            }
         }
-        header('Location: index.php?page=settings&action=index');
-        exit;
-    }
+        if ($changed) {
+            ActivityLog::record('settings_saved', 'settings', null, implode(', ', array_unique($changed)));
+        }
 
-    private function handleImageUpload(array $file): ?string
-    {
-        $finfo    = new finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $finfo->file($file['tmp_name']);
-        $allowed  = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        if (!in_array($mimeType, $allowed, true)) {
-            Flash::set('error', 'Invalid image file type.');
-            return null;
+        if ($errors) {
+            Flash::set('error', implode(' ', $errors));
+        } else {
+            Flash::set('success', 'Settings saved.');
         }
-        $ext      = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = bin2hex(random_bytes(12)) . '.' . strtolower($ext);
-        $dest     = __DIR__ . '/../assets/uploads/' . $filename;
-        move_uploaded_file($file['tmp_name'], $dest);
-        return 'assets/uploads/' . $filename;
+        redirect('page=settings&action=index');
     }
 }

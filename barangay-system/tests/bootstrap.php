@@ -28,3 +28,21 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'confi
 
 // 2. Test-only helper that injects a test PDO into the Database singleton
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'DatabaseTestHelper.php';
+
+// 3. App helpers and class autoloading (models/, lib/), like index.php does
+require_once __DIR__ . '/../lib/helpers.php';
+spl_autoload_register(static function (string $class): void {
+    foreach (['models', 'lib', 'controllers'] as $dir) {
+        $path = __DIR__ . '/../' . $dir . '/' . $class . '.php';
+        if (is_file($path)) {
+            require_once $path;
+            return;
+        }
+    }
+});
+
+// 4. Start every run from the current schema in barangay_test (never barangay_db)
+require_once __DIR__ . '/TestDatabase.php';
+require_once __DIR__ . '/TestSchema.php';
+TestSchema::fresh(TestDatabase::connect());
+DatabaseTestHelper::overrideInstance(TestDatabase::connect());

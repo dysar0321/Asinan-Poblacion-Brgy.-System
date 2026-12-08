@@ -10,7 +10,7 @@ class Settings
 
     public static function get(string $key): ?string
     {
-        if (isset(self::$cache[$key])) {
+        if (array_key_exists($key, self::$cache)) {
             return self::$cache[$key];
         }
         $db   = Database::connect();
@@ -28,6 +28,11 @@ class Settings
                               ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
         $stmt->execute([$key, $value]);
         self::$cache[$key] = $value;
+    }
+
+    public static function clearCache(): void
+    {
+        self::$cache = [];
     }
 
     public static function getAll(): array

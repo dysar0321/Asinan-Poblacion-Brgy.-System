@@ -65,6 +65,10 @@ class Property1InvalidCredentialsTest extends TestCase
         // Point the Database singleton to the test DB before every test method
         DatabaseTestHelper::overrideInstance(self::$db);
 
+        // The wrong-password loops below trigger the 5-attempt lockout on
+        // purpose; clear it so each test starts from an unlocked account.
+        self::$db->exec('UPDATE admins SET failed_attempts = 0, locked_until = NULL');
+
         // Ensure a clean, active session for every test.
         // session_regenerate_id() inside Auth::login() requires an active session.
         if (session_status() === PHP_SESSION_ACTIVE) {

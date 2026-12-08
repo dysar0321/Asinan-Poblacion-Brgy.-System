@@ -1,57 +1,76 @@
-<?php $pageTitle = 'Settings — Barangay System'; $assetBase = ''; ?>
+<?php $pageTitle = 'Settings — Barangay System'; ?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
+
+<h1 class="page-title mb-4">Barangay Settings</h1>
+
 <?php require __DIR__ . '/../layout/flash.php'; ?>
 
-<div class="page-title mb-4">Barangay Settings</div>
-
-<form method="POST" action="index.php?page=settings&action=save"
-      enctype="multipart/form-data" class="card" style="max-width:600px;">
-
-    <input type="hidden" name="csrf_token"
-           value="<?= htmlspecialchars(Auth::generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<form method="POST" action="index.php?page=settings&amp;action=save" enctype="multipart/form-data" class="card card-wide">
+    <?= csrf_field() ?>
 
     <div class="form-section">
-        <div class="form-section-title">Barangay Information</div>
+        <div class="form-section-title">Barangay Information (printed on certificates and reports)</div>
         <div class="form-group">
-            <label class="form-label">Barangay Name</label>
-            <input type="text" name="barangay_name" class="form-control"
-                   value="<?= htmlspecialchars($settings['barangay_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            <label class="form-label" for="s_barangay_name">Barangay Name</label>
+            <input type="text" id="s_barangay_name" name="barangay_name" class="form-control" maxlength="100"
+                   value="<?= e($settings['barangay_name'] ?? '') ?>" placeholder="e.g. Barangay Asinan Poblacion">
         </div>
         <div class="form-row form-row-2">
             <div class="form-group">
-                <label class="form-label">Barangay Captain Name</label>
-                <input type="text" name="captain_name" class="form-control"
-                       value="<?= htmlspecialchars($settings['captain_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <label class="form-label" for="s_municipality">Municipality / City</label>
+                <input type="text" id="s_municipality" name="municipality" class="form-control" maxlength="100" value="<?= e($settings['municipality'] ?? '') ?>">
             </div>
             <div class="form-group">
-                <label class="form-label">Barangay Secretary Name</label>
-                <input type="text" name="secretary_name" class="form-control"
-                       value="<?= htmlspecialchars($settings['secretary_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <label class="form-label" for="s_province">Province</label>
+                <input type="text" id="s_province" name="province" class="form-control" maxlength="100" value="<?= e($settings['province'] ?? '') ?>">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="s_captain">Punong Barangay (Captain) Name</label>
+                <input type="text" id="s_captain" name="captain_name" class="form-control" maxlength="100" value="<?= e($settings['captain_name'] ?? '') ?>" placeholder="e.g. Hon. Juan D. Santos">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="s_secretary">Barangay Secretary Name</label>
+                <input type="text" id="s_secretary" name="secretary_name" class="form-control" maxlength="100" value="<?= e($settings['secretary_name'] ?? '') ?>">
             </div>
         </div>
     </div>
 
     <div class="form-section">
         <div class="form-section-title">Images</div>
-        <?php
-        $imageFields = [
-            ['key' => 'barangay_logo_path',         'input' => 'barangay_logo',          'label' => 'Barangay Logo (left header seal)'],
-            ['key' => 'bagong_pilipinas_logo_path',  'input' => 'bagong_pilipinas_logo',  'label' => 'Bagong Pilipinas Logo (right header logo)'],
-            ['key' => 'official_seal_path',          'input' => 'official_seal',          'label' => 'Official Seal (watermark &amp; stamp)'],
-            ['key' => 'chairman_signature_path',     'input' => 'chairman_signature',     'label' => 'Chairman / Captain Signature'],
-        ];
-        foreach ($imageFields as $f): ?>
-            <div class="form-group">
-                <label class="form-label"><?= htmlspecialchars($f['label'], ENT_QUOTES, 'UTF-8') ?></label>
-                <?php if (!empty($settings[$f['key']])): ?>
-                    <img src="<?= htmlspecialchars($settings[$f['key']], ENT_QUOTES, 'UTF-8') ?>"
-                         style="width:60px;height:60px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;display:block;margin-bottom:6px;">
-                <?php endif; ?>
-                <input type="file" name="<?= $f['input'] ?>" accept="image/*" class="form-control" style="width:auto;">
-                <div class="text-muted text-sm mt-1">JPG, PNG, WEBP. Leave blank to keep current.</div>
+        <div class="image-settings">
+        <?php foreach (SettingsController::IMAGE_FIELDS as $input => $f):
+            $path = $settings[$f['key']] ?? '';
+            $has  = Upload::exists($path); ?>
+            <div class="image-setting">
+                <div class="image-preview">
+                    <?php if ($has): ?>
+                        <img src="<?= e($path) ?>" alt="Current <?= e(strtolower(strtok($f['label'], '('))) ?>">
+                    <?php else: ?>
+                        <span class="text-muted text-sm">Not set</span>
+                    <?php endif; ?>
+                </div>
+                <div class="image-input">
+                    <label class="form-label" for="img_<?= e($input) ?>"><?= e($f['label']) ?></label>
+                    <input type="file" id="img_<?= e($input) ?>" name="<?= e($input) ?>" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control form-control-file">
+                    <div class="form-hint">JPG, PNG, GIF or WEBP, up to 5 MB.<?= $has ? ' Leave blank to keep the current one.' : '' ?></div>
+                    <?php if ($has): ?>
+                        <label class="form-check mt-1"><input type="checkbox" name="remove_<?= e($input) ?>" value="1"> Remove this image</label>
+                    <?php endif; ?>
+                </div>
             </div>
         <?php endforeach; ?>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section-title">Backups</div>
+        <div class="form-group">
+            <label class="form-label" for="s_copydir">Extra backup folder (optional)</label>
+            <input type="text" id="s_copydir" name="backup_copy_dir" class="form-control" maxlength="255"
+                   value="<?= e($settings['backup_copy_dir'] ?? '') ?>" placeholder="e.g. E:\BarangayBackups">
+            <div class="form-hint">If set, every backup (including the daily automatic one) is also copied here, for example to a USB drive.</div>
+        </div>
     </div>
 
     <button type="submit" class="btn btn-primary">Save Settings</button>
