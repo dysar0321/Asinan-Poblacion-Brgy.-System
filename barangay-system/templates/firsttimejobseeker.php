@@ -262,6 +262,19 @@ body {
     size: letter portrait;
     margin: 0;
 }
+
+/* Control number (top right, under the header) */
+.control-no-block {
+    position: absolute;
+    top: 1.52in;
+    right: 0;
+    text-align: right;
+    font-size: 9pt;
+    line-height: 1.3;
+    color: #000000;
+    z-index: 4;
+}
+.control-no-block .cert-control-no { font-weight: bold; font-family: 'Courier New', monospace; }
 </style>
 </head>
 <body>
@@ -283,9 +296,9 @@ body {
             </div>
             <div class="header-text-block">
                 <div>Republic of the Philippines</div>
-                <div>Province of Zambales</div>
-                <div>Municipality of Subic</div>
-                <div class="highlight-brgy">BARANGAY ASINAN POBLACION</div>
+                <div>Province of {{PROVINCE}}</div>
+                <div>Municipality of {{MUNICIPALITY}}</div>
+                <div class="highlight-brgy">{{BARANGAY_UPPER}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
             <div class="header-logo-right">
@@ -294,6 +307,11 @@ body {
         </div>
 
         <!-- Certificate Title -->
+        <div class="control-no-block">
+            <div>Control No.: {{CONTROL_NO}}</div>
+            <div>{{OR_LINE}}</div>
+        </div>
+
         <div class="title-section">
             <h1 class="cert-title">BARANGAY CERTIFICATION</h1>
             <div class="cert-subtitle">First Time Jobseekers Assistance Act</div>
@@ -309,8 +327,8 @@ body {
             </p>
 
             <p class="secondary-paragraph">
-                I further certify that the holder/bearer was informed of his/her rights, including the
-                duties and responsibilities accorded by RA 11261 through the Oath of Undertaking he/she
+                I further certify that the holder/bearer was informed of {{HIS_HER}} rights, including the
+                duties and responsibilities accorded by RA 11261 through the Oath of Undertaking {{HE_SHE}}
                 has signed and executed in the presence of Barangay Official/s.
             </p>
 
@@ -318,7 +336,7 @@ body {
                 Signed this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
                 day of <span class="highlight-text">{{DATE_MONTH}}</span>,
                 <span class="highlight-text">{{DATE_YEAR}}</span> in the Office of Punong Barangay
-                of Asinan Poblacion Subic, Zambales.
+                of {{BARANGAY_SHORT}}, {{MUNICIPALITY}}, {{PROVINCE}}.
             </p>
 
         </div>

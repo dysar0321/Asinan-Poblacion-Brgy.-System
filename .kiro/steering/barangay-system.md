@@ -15,7 +15,7 @@ The spec files are in `.kiro/specs/barangay-resident-system/`.
 | Backend | PHP 8.x, no framework — plain MVC-like structure |
 | Database | MySQL 8.x via PDO (never use mysqli or raw queries outside models) |
 | Frontend | HTML, Tailwind CSS (`assets/css/tailwind.css` — bundled, no CDN) |
-| Rich Text Editor | Quill.js 1.3.7 (`assets/js/quill.min.js` — bundled, no CDN) |
+| Rich Text Editor | Built-in contenteditable editor (no external library) |
 | Local Server | MAMP (Apache + MySQL + PHP) — fully offline, macOS |
 | Version Control | Git → `https://github.com/dysar0321/Asinan-Poblacion-Brgy.-System.git` |
 
@@ -33,8 +33,8 @@ barangay-system/
 ├── models/                ← one file per model, all DB access here
 ├── templates/             ← hardcoded certificate master templates (developer-only)
 ├── views/                 ← PHP HTML views, grouped by module
-├── assets/css/            ← tailwind.css, quill.snow.css
-├── assets/js/             ← quill.min.js
+├── assets/css/            ← app.css
+├── assets/js/             ← app.js
 ├── assets/uploads/        ← user-uploaded images (logo, seal, signatures, photos)
 └── sql/schema.sql         ← full DB schema with seed data
 ```
@@ -90,7 +90,7 @@ barangay-system/
 ## Certificate Issuance Workflow (3 Steps)
 
 1. **Issue form** (`?page=certificates&action=issue`) — select resident, enter request-specific fields.
-2. **Editor** (`?page=certificates&action=preview` POST) — TemplateEngine renders working document, Quill.js loads it for in-app editing. Working document stored in session.
+2. **Editor** (`?page=certificates&action=preview` POST) — TemplateEngine renders working document, which is edited in place in the browser. Working document stored in session.
 3. **Finalize** (`?page=certificates&action=finalize` POST) — edited HTML saved to `document_archives`, certificate record saved to `certificates`, print view rendered.
 
 The master template is never modified during this flow.

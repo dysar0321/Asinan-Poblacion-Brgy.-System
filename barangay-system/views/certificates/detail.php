@@ -1,46 +1,51 @@
-<?php $pageTitle = 'Certificate Detail — Barangay System'; $assetBase = ''; ?>
+<?php $pageTitle = 'Certificate Detail — Barangay System'; ?>
 <?php require __DIR__ . '/../layout/header.php'; ?>
 <?php require __DIR__ . '/../layout/sidebar.php'; ?>
-<?php require __DIR__ . '/../layout/flash.php'; ?>
+<?php $control = Certificate::numberOf($certificate); ?>
 
-<div class="breadcrumb">
-    <a href="index.php?page=certificates&action=index">Certificates</a>
-    <span>/</span>
-    <?= htmlspecialchars($certificate['cert_type'], ENT_QUOTES, 'UTF-8') ?>
-    #<?= str_pad((string)$certificate['cert_number'], 4, '0', STR_PAD_LEFT) ?>
-</div>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="index.php?page=certificates&amp;action=index">Certificates</a>
+    <span>/</span> <?= e($control) ?>
+</nav>
 
 <div class="page-header">
-    <div class="page-title">Certificate Detail</div>
-    <div class="d-flex gap-2" style="gap:8px;">
-        <a href="index.php?page=certificates&action=reprint&id=<?= (int)$certificate['id'] ?>" class="btn btn-primary">🖨 Print</a>
-        <a href="index.php?page=certificates&action=reissue&id=<?= (int)$certificate['id'] ?>" class="btn btn-secondary">Reissue</a>
+    <h1 class="page-title">Certificate <?= e($control) ?></h1>
+    <div class="btn-row">
+        <a href="index.php?page=certificates&amp;action=reprint&amp;id=<?= (int) $certificate['id'] ?>" class="btn btn-primary">🖨 Print</a>
+        <a href="index.php?page=certificates&amp;action=reissue&amp;id=<?= (int) $certificate['id'] ?>" class="btn btn-secondary">Reissue (new number)</a>
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+<?php require __DIR__ . '/../layout/flash.php'; ?>
+
+<div class="two-col mb-4">
     <div class="card">
-        <div class="form-section-title" style="margin-bottom:12px;">Certificate Info</div>
-        <dl style="display:grid;gap:8px;font-size:13px;">
-            <div><dt class="text-muted text-sm">Type</dt><dd><strong><?= htmlspecialchars($certificate['cert_type'], ENT_QUOTES, 'UTF-8') ?></strong></dd></div>
-            <div><dt class="text-muted text-sm">Number</dt><dd class="td-mono"><?= htmlspecialchars(substr($certificate['cert_type'],0,1).'-'.date('Y',strtotime($certificate['issued_at'])).'-'.str_pad((string)$certificate['cert_number'],4,'0',STR_PAD_LEFT), ENT_QUOTES, 'UTF-8') ?></dd></div>
-            <div><dt class="text-muted text-sm">Date Issued</dt><dd><?= date('F j, Y', strtotime($certificate['issued_at'])) ?></dd></div>
-            <div><dt class="text-muted text-sm">Purpose</dt><dd><?= htmlspecialchars($certificate['purpose'], ENT_QUOTES, 'UTF-8') ?></dd></div>
-            <div><dt class="text-muted text-sm">Issued By</dt><dd><?= htmlspecialchars($certificate['issued_by_name'], ENT_QUOTES, 'UTF-8') ?></dd></div>
+        <div class="form-section-title">Certificate Info</div>
+        <dl class="detail-grid">
+            <div><dt class="detail-label">Type</dt><dd class="detail-value"><strong><?= e(cert_type_label($certificate['cert_type'])) ?></strong></dd></div>
+            <div><dt class="detail-label">Control No.</dt><dd class="detail-value td-mono"><?= e($control) ?></dd></div>
+            <div><dt class="detail-label">Date Issued</dt><dd class="detail-value"><?= e(format_date($certificate['issued_at'], 'F j, Y g:i A')) ?></dd></div>
+            <div><dt class="detail-label">Issued By</dt><dd class="detail-value"><?= e($certificate['issued_by_full_name'] ?: $certificate['issued_by_name']) ?></dd></div>
+            <div><dt class="detail-label">Purpose</dt><dd class="detail-value"><?= e($certificate['purpose']) ?></dd></div>
+            <div><dt class="detail-label">O.R. No. / Amount</dt><dd class="detail-value"><?= e(($certificate['or_number'] ?? '') ?: '—') ?><?= $certificate['fee'] !== null ? ' · ' . e(format_money($certificate['fee'])) : '' ?></dd></div>
         </dl>
     </div>
     <div class="card">
-        <div class="form-section-title" style="margin-bottom:12px;">Resident</div>
-        <a href="index.php?page=residents&action=view&id=<?= (int)$certificate['resident_id'] ?>" style="font-size:14px;font-weight:600;">
-            <?= htmlspecialchars($certificate['last_name'].', '.$certificate['first_name'], ENT_QUOTES, 'UTF-8') ?>
+        <div class="form-section-title">Resident</div>
+        <a href="index.php?page=residents&amp;action=view&amp;id=<?= (int) $certificate['resident_id'] ?>" class="row-title">
+            <?= e($certificate['last_name'] . ', ' . $certificate['first_name']) ?>
         </a>
-        <div class="text-muted text-sm mt-1"><?= htmlspecialchars($certificate['address'], ENT_QUOTES, 'UTF-8') ?></div>
-        <?php if (!empty($certificate['extra_fields']) && is_array($certificate['extra_fields'])): ?>
-            <div style="margin-top:12px;">
-                <div class="form-section-title" style="margin-bottom:8px;">Additional Fields</div>
-                <?php foreach ($certificate['extra_fields'] as $k => $v): if (!$v) continue; ?>
-                    <div class="text-sm"><span class="text-muted"><?= htmlspecialchars(ucwords(strtolower(str_replace('_',' ',$k))), ENT_QUOTES, 'UTF-8') ?>:</span>
-                    <strong><?= htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8') ?></strong></div>
+        <div class="text-muted text-sm mt-1"><?= e($certificate['address']) ?></div>
+        <?php
+        $extra = is_array($certificate['extra_fields'] ?? null) ? $certificate['extra_fields'] : [];
+        unset($extra['PURPOSE'], $extra['OR_NUMBER'], $extra['FEE']);
+        $extra = array_filter($extra, static fn($v) => (string) $v !== '');
+        if ($extra): ?>
+            <div class="mt-3">
+                <div class="form-section-title">Additional Fields</div>
+                <?php foreach ($extra as $k => $v): ?>
+                    <div class="text-sm"><span class="text-muted"><?= e(ucwords(strtolower(str_replace('_', ' ', (string) $k)))) ?>:</span>
+                        <strong><?= e((string) $v) ?></strong></div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -49,9 +54,10 @@
 
 <?php if ($archive): ?>
     <div class="table-wrap">
-        <div class="card-header">Archived Document</div>
-        <iframe srcdoc="<?= htmlspecialchars($archive['final_html'], ENT_QUOTES, 'UTF-8') ?>"
-                style="width:100%;height:600px;border:0;"></iframe>
+        <div class="card-header">Archived Document (exactly as printed)</div>
+        <div class="archive-frame-wrap">
+            <iframe srcdoc="<?= e(DocumentArchive::forDisplay($archive['final_html'])) ?>" class="archive-frame" title="Archived certificate"></iframe>
+        </div>
     </div>
 <?php else: ?>
     <div class="alert alert-warning">No archived document found for this certificate.</div>

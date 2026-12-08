@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/Certificate.php';
+
 class TemplateEngine
 {
     private static array $imagePlaceholders = [
@@ -61,6 +63,15 @@ class TemplateEngine
             }
         }
 
+        // Control number: wrapped in a marker so finalize can stamp the real number.
+        if (strpos($html, '{{CONTROL_NO}}') !== false) {
+            $html = str_replace(
+                '{{CONTROL_NO}}',
+                '<span class="' . Certificate::NUMBER_MARKER_CLASS . '">' . htmlspecialchars((string) ($data['CONTROL_NO'] ?? ''), ENT_QUOTES, 'UTF-8') . '</span>',
+                $html
+            );
+        }
+
         // Replace all remaining {{PLACEHOLDER}} tokens
         $html = preg_replace_callback('/\{\{([A-Z0-9_]+)\}\}/', function (array $m) use ($data): string {
             $key   = $m[1];
@@ -72,7 +83,29 @@ class TemplateEngine
             return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
         }, $html);
 
-        return $html;
+        return self::removeEmptyImages($html);
+    }
+
+    /**
+     * Drop <img> tags that have no picture (empty src, or a missing upload),
+     * so no broken-image box or label such as "Barangay Seal" is printed.
+     */
+    public static function removeEmptyImages(string $html): string
+    {
+        return (string) preg_replace_callback('#<img\b[^>]*>#i', static function (array $m): string {
+            if (!preg_match('#\bsrc\s*=\s*(["\'])(.*?)\1#is', $m[0], $src)) {
+                return '';
+            }
+            $url = trim(html_entity_decode($src[2], ENT_QUOTES, 'UTF-8'));
+            // Empty, or a bare folder link (the old version wrote http://host/folder/ when no image was set)
+            if ($url === '' || substr($url, -1) === '/') {
+                return '';
+            }
+            if (preg_match('#^assets/uploads/[^/]+$#', $url) && !is_file(__DIR__ . '/../' . $url)) {
+                return '';
+            }
+            return $m[0];
+        }, $html);
     }
 
     /**
@@ -86,6 +119,17 @@ class TemplateEngine
         string $certType
     ): array {
         $age = (new DateTime($resident['birthdate']))->diff(new DateTime('today'))->y;
+        $female   = ($resident['sex'] ?? '') === 'Female';
+        $barangay = (string) ($settings['barangay_name'] ?? '');
+        $short    = trim((string) preg_replace('/^\s*(barangay|brgy\.?)\s+/i', '', $barangay));
+        $years    = trim((string) ($requestFields['YEARS_OF_RESIDENCY'] ?? ''));
+        $yearsNum = (int) $years;
+        $orNumber = trim((string) ($requestFields['OR_NUMBER'] ?? ''));
+        $fee      = trim((string) ($requestFields['FEE'] ?? ''));
+        $orLine   = $orNumber !== '' ? 'O.R. No.: ' . $orNumber : '';
+        if ($fee !== '' && is_numeric($fee)) {
+            $orLine .= ($orLine !== '' ? ' · ' : '') . 'Paid: PHP ' . number_format((float) $fee, 2);
+        }
 
         return array_merge([
             'FULL_NAME'                 => trim($resident['first_name'] . ' '
@@ -107,7 +151,20 @@ class TemplateEngine
             'DATE_SUFFIX'               => self::daySuffix((int) date('j')),
             'DATE_MONTH'                => date('F'),
             'DATE_YEAR'                 => date('Y'),
-            'BARANGAY'                  => $settings['barangay_name']               ?? '',
+            'BARANGAY'                  => $barangay,
+            'BARANGAY_UPPER'            => mb_strtoupper($barangay),
+            'BARANGAY_SHORT'            => $short,
+            'MUNICIPALITY'              => $settings['municipality']                ?? '',
+            'PROVINCE'                  => $settings['province']                    ?? '',
+            'HIS_HER'                   => $female ? 'her' : 'his',
+            'HE_SHE'                    => $female ? 'she' : 'he',
+            'HIM_HER'                   => $female ? 'her' : 'him',
+            // "since birth" unless a number of years was entered
+            'RESIDENCY_PHRASE'          => $yearsNum > 0
+                                            ? 'for ' . $yearsNum . ' year' . ($yearsNum === 1 ? '' : 's')
+                                            : 'since birth',
+            'CONTROL_NO'                => Certificate::formatNumber($certType, date('Y'), $certNumber),
+            'BIRTHDATE_LONG'            => date('F j, Y', strtotime($resident['birthdate'])),
             'CAPTAIN_NAME'              => $settings['captain_name']                ?? '',
             'SECRETARY_NAME'            => $settings['secretary_name']              ?? '',
             'BARANGAY_LOGO'             => $settings['barangay_logo_path']          ?? '',
@@ -126,20 +183,34 @@ class TemplateEngine
             'CERT_YEAR'                 => date('Y'),
             // Default for request-specific fields — overridden by $requestFields when present
             'YEARS_OF_RESIDENCY'        => '',
+            'PURPOSE'                   => '',
+            'BUSINESS_NAME'             => '',
+            'REMARKS'                   => '',
+            'REQUESTED_BY'              => '',
+            'RELATIONSHIP'              => '',
+            'CTA_NUMBER'                => '',
+            'CTA_ISSUED_AT'             => '',
+            'CTA_DATE_ISSUED'           => '',
+            'OR_NUMBER'                 => '',
+            'FEE'                       => '',
+            'OR_LINE'                   => $orLine,
         ], $requestFields);
     }
 
     /**
-     * Build an absolute URL for an asset path (e.g. "assets/uploads/foo.jpg").
-     * This ensures images resolve correctly when the rendered HTML is displayed
-     * inside an iframe or opened as a standalone document.
+     * Link for an uploaded image, relative to the app folder (e.g. "assets/uploads/foo.jpg").
+     *
+     * Relative links keep working when the system is moved to another PC,
+     * folder or port, and when it is opened from another PC by IP address.
+     * Empty when no image is set or the file is missing.
      */
     private static function assetUrl(string $relativePath): string
     {
-        $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-        $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $base   = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
-        return $scheme . '://' . $host . $base . '/' . ltrim($relativePath, '/');
+        $relativePath = ltrim($relativePath, '/');
+        if ($relativePath === '' || !is_file(__DIR__ . '/../' . $relativePath)) {
+            return '';
+        }
+        return $relativePath;
     }
 
     /**

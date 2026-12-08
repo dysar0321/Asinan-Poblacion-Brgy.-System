@@ -278,6 +278,19 @@ body {
     size: letter portrait;
     margin: 0;
 }
+
+/* Control number (top right, under the header) */
+.control-no-block {
+    position: absolute;
+    top: 1.52in;
+    right: 0;
+    text-align: right;
+    font-size: 9pt;
+    line-height: 1.3;
+    color: #000000;
+    z-index: 4;
+}
+.control-no-block .cert-control-no { font-weight: bold; font-family: 'Courier New', monospace; }
 </style>
 </head>
 <body>
@@ -303,9 +316,9 @@ body {
             <!-- Center Header Text -->
             <div class="header-text-block">
                 <div>Republic of the Philippines</div>
-                <div>Province of Zambales</div>
-                <div>Municipality of Subic</div>
-                <div class="highlight-brgy">BARANGAY ASINAN POBLACION</div>
+                <div>Province of {{PROVINCE}}</div>
+                <div>Municipality of {{MUNICIPALITY}}</div>
+                <div class="highlight-brgy">{{BARANGAY_UPPER}}</div>
                 <div class="office-title">OFFICE OF THE PUNONG BARANGAY</div>
             </div>
 
@@ -317,6 +330,11 @@ body {
         </div>
 
         <!-- Certificate Title -->
+        <div class="control-no-block">
+            <div>Control No.: {{CONTROL_NO}}</div>
+            <div>{{OR_LINE}}</div>
+        </div>
+
         <div class="title-section">
             <h1 class="cert-title">CERTIFICATE OF RESIDENCY</h1>
         </div>
@@ -329,8 +347,8 @@ body {
             <p class="main-paragraph">
                 This is to certify that <span class="highlight-text">{{FULL_NAME}}</span>,
                 of legal age, a natural born Filipino citizen is personally known to me and
-                a bonafide resident of this barangay at Asinan Poblacion Subic, Zambales
-                since birth.
+                a bonafide resident of this barangay at {{BARANGAY_SHORT}}, {{MUNICIPALITY}}, {{PROVINCE}}
+                {{RESIDENCY_PHRASE}}.
             </p>
 
             <p class="secondary-paragraph">
@@ -340,8 +358,8 @@ body {
 
             <p class="signoff-paragraph">
                 <strong>IN WITNESS WHEREOF</strong>, I have here unto set my hand and affixed the official
-                seal of this office, and issued this presents in the Municipality of Subic,
-                Province of Zambales this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
+                seal of this office, and issued this presents in the Municipality of {{MUNICIPALITY}},
+                Province of {{PROVINCE}} this <span class="highlight-text">{{DATE_DAY}}{{DATE_SUFFIX}}</span>
                 day of <span class="highlight-text">{{DATE_MONTH}}</span>,
                 <span class="highlight-text">{{DATE_YEAR}}</span>.
             </p>

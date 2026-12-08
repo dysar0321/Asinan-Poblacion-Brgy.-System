@@ -4,105 +4,99 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../models/Auth.php';
 require_once __DIR__ . '/../models/Flash.php';
+require_once __DIR__ . '/../models/ActivityLog.php';
 
 class AuthController
 {
     public function loginForm(): void
     {
         if (Auth::isLoggedIn()) {
-            header('Location: index.php?page=dashboard&action=index');
-            exit;
+            redirect('page=dashboard&action=index');
         }
         require __DIR__ . '/../views/auth/login.php';
     }
 
     public function login(): void
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: index.php?page=auth&action=loginForm');
-            exit;
+        require_post('page=auth&action=loginForm');
+
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+
+        // Slow down repeated guesses from the same browser, even for unknown usernames.
+        $fails = (int) ($_SESSION['login_failures'] ?? 0);
+        if ($fails >= Auth::MAX_ATTEMPTS) {
+            sleep(min(5, $fails - Auth::MAX_ATTEMPTS + 1));
         }
 
-        $token    = $_POST['csrf_token'] ?? '';
-        $username = trim($_POST['username'] ?? '');
-        $password = $_POST['password'] ?? '';
-
-        if (!Auth::validateCsrfToken($token)) {
-            Flash::set('error', 'Invalid request. Please try again.');
-            header('Location: index.php?page=auth&action=loginForm');
-            exit;
+        if ($username !== '' && Auth::login($username, $password)) {
+            unset($_SESSION['login_failures']);
+            ActivityLog::record('login', 'user', Auth::id());
+            if (!empty($_SESSION['must_change_password'])) {
+                Flash::set('info', 'Please choose a new password before you continue.');
+                redirect('page=auth&action=changePasswordForm');
+            }
+            redirect('page=dashboard&action=index');
         }
 
-        if (Auth::login($username, $password)) {
-            header('Location: index.php?page=dashboard&action=index');
-            exit;
-        }
+        $_SESSION['login_failures'] = $fails + 1;
+        $_SESSION['last_username']  = $username;
 
-        Flash::set('error', 'Invalid username or password.');
-        header('Location: index.php?page=auth&action=loginForm');
-        exit;
+        if (Auth::$lastError === 'locked') {
+            ActivityLog::recordFor($username, 'login_locked', 'Too many wrong passwords');
+            Flash::set('error', 'Too many wrong passwords. This account is locked for ' . Auth::LOCK_MINUTES
+                . ' minutes. An administrator can unlock it from the Users page.');
+        } elseif (Auth::$lastError === 'inactive') {
+            ActivityLog::recordFor($username, 'login_blocked', 'Account is deactivated');
+            Flash::set('error', 'This account has been deactivated. Please ask an administrator.');
+        } else {
+            ActivityLog::recordFor($username, 'login_failed');
+            Flash::set('error', 'Wrong username or password.');
+        }
+        redirect('page=auth&action=loginForm');
     }
 
     public function logout(): void
     {
+        if (Auth::isLoggedIn()) {
+            ActivityLog::record('logout', 'user', Auth::id());
+        }
         Auth::logout();
-        header('Location: index.php?page=auth&action=loginForm');
-        exit;
+        redirect('page=auth&action=loginForm');
     }
 
     public function changePasswordForm(): void
     {
-        Auth::requireAuth();
+        $forced = !empty($_SESSION['must_change_password']);
         require __DIR__ . '/../views/auth/change_password.php';
     }
 
     public function changePassword(): void
     {
-        Auth::requireAuth();
+        require_post('page=auth&action=changePasswordForm');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: index.php?page=auth&action=changePasswordForm');
-            exit;
+        $current     = (string) ($_POST['current_password'] ?? '');
+        $newPass     = (string) ($_POST['new_password'] ?? '');
+        $confirmPass = (string) ($_POST['confirm_password'] ?? '');
+
+        $problem = Auth::passwordProblem($newPass, (string) ($_SESSION['username'] ?? ''));
+        if ($problem === null && $newPass !== $confirmPass) {
+            $problem = 'The two new passwords do not match.';
+        }
+        if ($problem === null && $newPass === $current) {
+            $problem = 'The new password must be different from the current one.';
+        }
+        if ($problem === null && !Auth::verifyPassword(Auth::id(), $current)) {
+            $problem = 'The current password is not correct.';
+        }
+        if ($problem !== null) {
+            Flash::set('error', $problem);
+            redirect('page=auth&action=changePasswordForm');
         }
 
-        $token       = $_POST['csrf_token'] ?? '';
-        $current     = $_POST['current_password'] ?? '';
-        $newPass     = $_POST['new_password'] ?? '';
-        $confirmPass = $_POST['confirm_password'] ?? '';
-
-        if (!Auth::validateCsrfToken($token)) {
-            Flash::set('error', 'Invalid request.');
-            header('Location: index.php?page=auth&action=changePasswordForm');
-            exit;
-        }
-
-        if (strlen($newPass) < 8) {
-            Flash::set('error', 'New password must be at least 8 characters.');
-            header('Location: index.php?page=auth&action=changePasswordForm');
-            exit;
-        }
-
-        if ($newPass !== $confirmPass) {
-            Flash::set('error', 'New passwords do not match.');
-            header('Location: index.php?page=auth&action=changePasswordForm');
-            exit;
-        }
-
-        // Verify current password
-        $db   = Database::connect();
-        $stmt = $db->prepare('SELECT password_hash FROM admins WHERE id = ?');
-        $stmt->execute([$_SESSION['admin_id']]);
-        $admin = $stmt->fetch();
-
-        if (!$admin || !password_verify($current, $admin['password_hash'])) {
-            Flash::set('error', 'Current password is incorrect.');
-            header('Location: index.php?page=auth&action=changePasswordForm');
-            exit;
-        }
-
-        Auth::changePassword((int) $_SESSION['admin_id'], $newPass);
-        Flash::set('success', 'Password changed successfully.');
-        header('Location: index.php?page=auth&action=changePasswordForm');
-        exit;
+        Auth::changePassword(Auth::id(), $newPass);
+        ActivityLog::record('password_changed', 'user', Auth::id());
+        Flash::set('success', 'Your password was changed.');
+        redirect('page=dashboard&action=index');
     }
 }

@@ -1,6 +1,13 @@
 # User-uploaded files — never commit resident photos or barangay images
 assets/uploads/*
 !assets/uploads/.gitkeep
+!assets/uploads/.htaccess
+
+# Backups and logs made by the running system
+storage/backups/*
+!storage/backups/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
 
 # Environment / config overrides — machine-specific, never commit
 config/local.php
