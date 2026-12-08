@@ -1,0 +1,41 @@
+; PHP settings for the portable Barangay System.
+; The launcher fills in the {{...}} paths on every start and writes the result to data\run\php.ini.
+
+[PHP]
+engine = On
+short_open_tag = Off
+expose_php = Off
+memory_limit = 256M
+max_execution_time = 120
+max_input_time = 120
+post_max_size = 64M
+upload_max_filesize = 50M
+max_file_uploads = 20
+file_uploads = On
+default_charset = "UTF-8"
+
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+error_reporting = E_ALL & ~E_DEPRECATED
+error_log = "{{LOG_DIR}}/php-error.log"
+
+extension_dir = "{{EXT_DIR}}"
+extension = pdo_mysql
+extension = mbstring
+extension = fileinfo
+extension = openssl
+
+upload_tmp_dir = "{{TMP_DIR}}"
+sys_temp_dir = "{{TMP_DIR}}"
+
+[Session]
+session.save_path = "{{SESSION_DIR}}"
+session.use_strict_mode = 1
+session.use_only_cookies = 1
+session.cookie_httponly = 1
+session.cookie_samesite = Lax
+session.gc_maxlifetime = 1800
+
+[Date]
+date.timezone = Asia/Manila
